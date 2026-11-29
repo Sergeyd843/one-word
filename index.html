@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ONE WORD — Own the moment</title>
 <meta name="description" content="One word. One owner. Until the next.">
+
 <style>
 * {
   box-sizing: border-box;
@@ -101,8 +102,13 @@ button {
   transition: .25s;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   background: #bdbdbd;
+}
+
+button:disabled {
+  opacity: .3;
+  cursor: not-allowed;
 }
 
 footer {
@@ -147,12 +153,35 @@ input {
   margin: 15px 0;
   font-size: 16px;
   text-align: center;
+  outline: none;
+}
+
+input:focus {
+  border-color: #aaa;
+}
+
+input.invalid {
+  border-color: #b75b5b;
 }
 
 .modal p {
   color: #888;
   font-size: 12px;
   margin: 10px 0 20px;
+}
+
+.error {
+  color: #d47777;
+  font-size: 11px;
+  min-height: 15px;
+  margin: 0 0 15px;
+}
+
+.notice {
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 18px;
 }
 
 .close {
@@ -163,9 +192,17 @@ input {
 }
 
 @media(max-width:600px) {
-  header { padding: 22px 6%; }
-  .header-label { font-size: 9px; }
-  .word { letter-spacing: -2px; }
+  header {
+    padding: 22px 6%;
+  }
+
+  .header-label {
+    font-size: 9px;
+  }
+
+  .word {
+    letter-spacing: -2px;
+  }
 }
 </style>
 </head>
@@ -199,40 +236,129 @@ input {
 
 <div class="modal" id="modal">
   <div class="modal-content">
+
     <h2>YOUR WORD.</h2>
+
     <p>Choose one word. Make it yours.</p>
-    <input
-      id="wordInput"
-      type="text"
-      maxlength="30"
-      placeholder="Enter your word"
+
+    <form id="wordForm">
+      <input
+        id="wordInput"
+        type="text"
+        maxlength="30"
+        placeholder="Enter your word"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Your word"
+      >
+
+      <div
+        class="error"
+        id="wordError"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+      <p>Next purchase price: $0.50</p>
+
+      <button type="submit" id="continueButton" disabled>
+        CONTINUE
+      </button>
+
+      <div
+        class="notice"
+        id="notice"
+        aria-live="polite"
+      ></div>
+    </form>
+
+    <button
+      class="close"
+      type="button"
+      onclick="closeModal()"
     >
-    <p>Next purchase price: $0.50</p>
-    <button onclick="showNotice()">CONTINUE</button>
-    <br>
-    <button class="close" onclick="closeModal()">CLOSE</button>
+      CLOSE
+    </button>
+
   </div>
 </div>
 
 <script>
+const modal = document.getElementById("modal");
+const wordInput = document.getElementById("wordInput");
+const wordError = document.getElementById("wordError");
+const continueButton = document.getElementById("continueButton");
+const wordForm = document.getElementById("wordForm");
+const notice = document.getElementById("notice");
+
 function openModal() {
-  document.getElementById("modal").style.display = "flex";
+  modal.style.display = "flex";
+  wordInput.focus();
 }
 
 function closeModal() {
-  document.getElementById("modal").style.display = "none";
+  modal.style.display = "none";
+  notice.textContent = "";
+  wordError.textContent = "";
+  wordInput.classList.remove("invalid");
 }
 
-function showNotice() {
-  const word = document.getElementById("wordInput").value.trim();
+function isValidWord(word) {
+  return /^[\p{L}]+(?:['’-][\p{L}]+)*$/u.test(word);
+}
 
-  if (!word || /\s/.test(word)) {
-    alert("Please enter exactly one word.");
+function validateWord() {
+  const word = wordInput.value.trim();
+
+  wordError.textContent = "";
+  wordInput.classList.remove("invalid");
+  notice.textContent = "";
+
+  if (word.length === 0) {
+    continueButton.disabled = true;
+    return false;
+  }
+
+  if (!isValidWord(word)) {
+    wordError.textContent =
+      "Enter one word using letters only.";
+
+    wordInput.classList.add("invalid");
+    continueButton.disabled = true;
+    return false;
+  }
+
+  continueButton.disabled = false;
+  return true;
+}
+
+wordInput.addEventListener("input", validateWord);
+
+wordForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  if (!validateWord()) {
     return;
   }
 
-  alert("Payment integration will be connected in the next development stage.");
-}
+  const selectedWord = wordInput.value.trim();
+
+  notice.textContent =
+    'You selected "' + selectedWord +
+    '". Payment integration will be added in the next stage.';
+});
+
+wordInput.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    closeModal();
+  }
+});
+
+modal.addEventListener("click", function(event) {
+  if (event.target === modal) {
+    closeModal();
+  }
+});
 </script>
 
 </body>
