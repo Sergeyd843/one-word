@@ -2,343 +2,1448 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090b">
-  <meta name="description" content="One word. One owner at a time.">
-  <title>ONE WORD — One owner at a time</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg:#08090b;
-      --text:#f2f4f7;
-      --muted:#858c98;
-      --line:rgba(225,235,255,.12);
-      --word-color:#f2f4f7;
-      --word-font:"Space Grotesk",sans-serif;
-      --site-font:"Manrope",sans-serif;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0;min-height:100vh;color:var(--text);
-      background:radial-gradient(ellipse at 50% 30%,rgba(80,100,130,.13),transparent 42%),linear-gradient(180deg,#090a0c,#07080a);
-      font-family:var(--site-font);overflow-x:hidden
-    }
-    body:before{
-      content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;
-      background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
-      background-size:54px 54px
-    }
-    button,input,select{font:inherit}
-    button{cursor:pointer}
-    .shell{width:min(1160px,calc(100% - 48px));margin:auto;position:relative}
-    header{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-    .brand{color:var(--text);text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.24em}
-    .brand span{color:#7e8999;font-weight:400}
-    .header-right{display:flex;align-items:center;gap:24px}
-    .status{display:flex;align-items:center;gap:9px;color:var(--muted);font:10px "DM Mono",monospace;letter-spacing:.13em}
-    .dot{width:6px;height:6px;border-radius:50%;background:#a9c4dc;box-shadow:0 0 12px #a9c4dc}
-    .history-link{color:#b8bec8;text-decoration:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-    .history-link:hover{color:white}
-    .hero{min-height:610px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:76px 0 60px}
-    .eyebrow{color:#9aa5b4;font:11px "DM Mono",monospace;letter-spacing:.28em}
-    h1{margin:22px 0 12px;font-size:clamp(58px,12vw,142px);line-height:.98;font-weight:600;letter-spacing:-.075em;font-family:var(--word-font);color:var(--word-color);overflow-wrap:anywhere;max-width:100%;transition:.25s;text-shadow:0 0 70px rgba(210,225,245,.09)}
-    .tagline{color:#a4abb6;font-size:13px}
-    .hero-rule{width:1px;height:54px;background:linear-gradient(transparent,#758397,transparent);margin:34px 0 25px}
-    .price-label{color:#8c95a2;font:10px "DM Mono",monospace;letter-spacing:.2em}
-    .price{margin-top:10px;font:500 clamp(30px,5vw,44px) "Space Grotesk",sans-serif}
-    .price small{font-size:12px;color:#818a97;letter-spacing:.08em}
-    .owner-line{margin-top:13px;color:#68717e;font:10px "DM Mono",monospace;letter-spacing:.12em}
-    .primary{margin-top:30px;min-width:210px;padding:16px 24px;color:#080a0d;background:#e7edf5;border:1px solid #e7edf5;border-radius:3px;font-size:10px;font-weight:800;letter-spacing:.19em;transition:.2s}
-    .primary:hover{background:white;transform:translateY(-2px);box-shadow:0 10px 35px rgba(220,235,255,.12)}
-    .micro{margin-top:15px;color:#626b77;font:9px "DM Mono",monospace;letter-spacing:.08em}
-    .section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 20px}
-    .section-kicker{color:#8490a0;font:10px "DM Mono",monospace;letter-spacing:.2em}
-    .section-title{margin:8px 0 0;font-size:22px;font-weight:500;letter-spacing:-.04em}
-    .section-note{color:#707987;font-size:11px;text-align:right;line-height:1.6}
-    .categories{padding:18px 0 82px}
-    .category-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-    .category{min-height:158px;padding:19px 16px;text-align:left;border:1px solid var(--line);background:rgba(15,18,23,.72);color:var(--text);border-radius:5px;transition:.2s;position:relative}
-    .category:hover,.category.active{border-color:rgba(205,222,245,.55);background:rgba(27,33,42,.9);transform:translateY(-2px)}
-    .category.active:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:#dce7f5}
-    .cat-num{color:#596473;font:10px "DM Mono",monospace}
-    .cat-name{display:block;margin-top:24px;font:500 12px "DM Mono",monospace;letter-spacing:.08em}
-    .cat-price{display:block;margin-top:9px;color:#aeb8c6;font:12px "DM Mono",monospace}
-    .cat-desc{display:block;margin-top:8px;color:#697381;font-size:10px;line-height:1.45}
-    .editor{display:grid;grid-template-columns:1fr 1fr;gap:24px;border:1px solid var(--line);background:rgba(13,16,20,.85);padding:28px;border-radius:7px;margin-bottom:82px}
-    .editor-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line)}
-    .editor-title{font-size:14px;letter-spacing:.04em}
-    .editor-price{color:#dce7f5;font:13px "DM Mono",monospace}
-    .control-label{display:block;color:#7f8997;font:10px "DM Mono",monospace;letter-spacing:.15em;margin-bottom:12px}
-    .field,.select{width:100%;background:#090b0e;border:1px solid rgba(225,235,255,.22);border-radius:3px;padding:14px 13px;color:var(--text);outline:none}
-    .field:focus,.select:focus{border-color:#aabbd0}
-    .field::placeholder{color:#535d6a}
-    .control-help{color:#68717e;font-size:10px;line-height:1.6;margin-top:9px}
-    .color-row{display:flex;align-items:center;gap:14px}
-    input[type=color]{width:54px;height:44px;padding:3px;background:#090b0e;border:1px solid var(--line);border-radius:3px}
-    .color-value{color:#aeb8c6;font:12px "DM Mono",monospace}
-    .preview-box{grid-column:1/-1;min-height:100px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(210,225,245,.2);padding:20px;color:#707987;font-size:10px;letter-spacing:.12em;text-align:center}
-    .editor-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px}
-    .secondary{padding:13px 17px;border:1px solid rgba(225,235,255,.22);color:#b8bec8;background:transparent;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.15em}
-    .secondary:hover{border-color:#dce7f5;color:white}
-    .disabled-note{color:#697381;font-size:10px;line-height:1.5;max-width:340px}
-    .history{padding:0 0 90px}
-    .history-empty{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:27px 0;color:#737d8b;font-size:11px;line-height:1.7}
-    .history-list{border-top:1px solid var(--line)}
-    .history-item{display:grid;grid-template-columns:80px 1fr 120px 150px;gap:18px;padding:17px 0;border-bottom:1px solid var(--line);align-items:center;font-size:11px}
-    .history-item span{color:#8792a0}
-    .history-item strong{font-weight:500}
-    footer{border-top:1px solid var(--line);padding:27px 0 35px;display:flex;justify-content:space-between;gap:20px;color:#68717e;font:9px "DM Mono",monospace;letter-spacing:.12em}
-    footer strong{color:#aeb8c6;font-weight:500}
-    .modal-backdrop{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.78);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:20px}
-    .modal-backdrop.open{display:flex}
-    .modal{width:min(470px,100%);padding:30px;background:#101319;border:1px solid rgba(225,235,255,.22);box-shadow:0 25px 100px rgba(0,0,0,.55);position:relative}
-    .modal-close{position:absolute;right:17px;top:14px;border:0;background:transparent;color:#8792a0;font-size:22px}
-    .modal-kicker{color:#8792a0;font:10px "DM Mono",monospace;letter-spacing:.2em}
-    .modal h2{margin:15px 0 8px;font-size:26px;font-weight:500;letter-spacing:-.05em}
-    .modal p{color:#8993a0;font-size:12px;line-height:1.7}
-    .modal-total{display:flex;justify-content:space-between;margin:22px 0;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:11px "DM Mono",monospace;color:#9aa5b4}
-    .modal-total strong{color:white;font-weight:500}
-    .modal .primary{width:100%;margin-top:8px}
-    .notice{margin-top:13px;color:#d2b98d;font:10px "DM Mono",monospace;line-height:1.6}
-    @media(max-width:850px){.category-grid{grid-template-columns:repeat(2,1fr)}.category:last-child{grid-column:1/-1}.category{min-height:140px}}
-    @media(max-width:600px){
-      .shell{width:calc(100% - 32px)}header{height:70px}.header-right{gap:14px}
-      .status{font-size:8px}.history-link{font-size:9px}.hero{min-height:560px;padding:65px 0 55px}
-      .eyebrow{font-size:9px;letter-spacing:.2em}.tagline{font-size:11px}
-      .section-head{align-items:start;flex-direction:column}.section-note{text-align:left}
-      .category-grid{gap:8px}.category{padding:16px 13px}.cat-name{font-size:10px}
-      .editor{grid-template-columns:1fr;padding:19px;gap:22px}
-      .editor-top,.preview-box,.editor-actions{grid-column:1}
-      .editor-actions{align-items:stretch;flex-direction:column}.editor-actions .secondary{width:100%}
-      .history-item{grid-template-columns:48px 1fr;gap:8px}
-      .history-item span:nth-last-child(-n+2){grid-column:2}
-      footer{flex-direction:column;line-height:1.7}.modal{padding:25px 20px}
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090c">
+<title>ONE WORD — One owner at a time</title>
+<meta name="description" content="One word. One owner. Until the next. Own a moment in the history of the internet.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #08090c;
+  --panel: #101217;
+  --panel2: #14171d;
+  --text: #f0f1f4;
+  --muted: #858b98;
+  --line: rgba(255,255,255,.10);
+  --accent: #c9d5e8;
+  --accent2: #8499b9;
+  --radius: 14px;
+  --site-font: 'Inter', sans-serif;
+  --word-font: 'Space Grotesk', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(95,112,145,.13), transparent 42%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--site-font);
+  min-height: 100vh;
+  transition: background .35s, color .35s;
+}
+
+button, input, select { font: inherit; }
+
+button { cursor: pointer; }
+
+a { color: inherit; text-decoration: none; }
+
+::selection { background: #b8c9e5; color: #08090c; }
+
+.container {
+  width: min(1100px, calc(100% - 44px));
+  margin: auto;
+}
+
+header {
+  height: 76px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 2.5px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.language-select {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 12px;
+  outline: none;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.language-select option {
+  background: #101217;
+  color: white;
+}
+
+.header-link {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  transition: color .2s;
+}
+
+.header-link:hover { color: white; }
+
+.hero {
+  min-height: 510px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 75px 0 65px;
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 65px;
+  background: linear-gradient(transparent, rgba(180,200,230,.35), transparent);
+}
+
+.hero::before { left: 8%; top: 28%; }
+.hero::after { right: 8%; bottom: 25%; }
+
+.eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(65px, 13vw, 142px);
+  line-height: .95;
+  letter-spacing: -8px;
+  margin: 38px 0 24px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  transition: color .3s;
+}
+
+.hero-description {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  line-height: 1.8;
+}
+
+.hero-bottom {
+  margin-top: 55px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.current-owner {
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.section {
+  padding: 65px 0;
+  border-top: 1px solid var(--line);
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.section-heading h2 {
+  font-size: 23px;
+  font-weight: 500;
+  margin: 12px 0 0;
+  letter-spacing: -.7px;
+}
+
+.section-note {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.category-card {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.025);
+  border-radius: var(--radius);
+  padding: 23px;
+  min-height: 150px;
+  transition: border-color .25s, background .25s, transform .25s;
+  cursor: pointer;
+}
+
+.category-card:hover {
+  border-color: rgba(190,210,240,.45);
+  background: rgba(255,255,255,.045);
+  transform: translateY(-2px);
+}
+
+.category-card.active {
+  border-color: rgba(190,210,240,.7);
+  background: rgba(150,175,215,.07);
+}
+
+.category-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.category-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.category-index {
+  font-family: 'DM Mono', monospace;
+  color: #626b7a;
+  font-size: 10px;
+}
+
+.category-value {
+  margin-top: 23px;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -.7px;
+  overflow-wrap: anywhere;
+}
+
+.category-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.category-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.category-owner {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.editor {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+  padding: 30px;
+}
+
+.editor-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+
+.editor-title h3 {
+  font-size: 17px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.editor-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+}
+
+.field input[type="text"],
+.field select {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 14px;
+  color: var(--text);
+  background: #0c0e13;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--accent2);
+}
+
+.field select option {
+  background: #101217;
+}
+
+.field input[type="color"] {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px;
+  background: #0c0e13;
+  cursor: pointer;
+}
+
+.full-width { grid-column: 1 / -1; }
+
+.editor-preview {
+  min-height: 115px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  background: #08090c;
+}
+
+.editor-preview span {
+  font-size: 32px;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.editor-footer {
+  margin-top: 25px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.price-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.price-info span:first-child {
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.price-info strong {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.primary-button {
+  border: 1px solid #dce5f2;
+  background: #dce5f2;
+  color: #090b10;
+  border-radius: 7px;
+  padding: 15px 25px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  transition: all .2s;
+}
+
+.primary-button:hover {
+  background: white;
+  transform: translateY(-1px);
+}
+
+.primary-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.history-empty {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 50px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+}
+
+.history-mark {
+  font-family: 'DM Mono', monospace;
+  color: #596274;
+  font-size: 24px;
+  margin-bottom: 15px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: 70px 1fr 100px;
+  gap: 15px;
+  padding: 18px 5px;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+  font-size: 12px;
+}
+
+.history-number,
+.history-date {
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+}
+
+.history-change { line-height: 1.7; }
+.history-change strong { font-weight: 500; }
+
+.history-cost {
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  color: var(--accent);
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 30px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.footer-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0,0,0,.78);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  width: min(440px, 100%);
+  background: #11141b;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 14px;
+  padding: 30px;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  font-size: 22px;
+}
+
+.modal h3 {
+  font-size: 21px;
+  font-weight: 500;
+  margin: 10px 0 12px;
+}
+
+.modal p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.modal-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 30px;
+  margin: 22px 0;
+}
+
+.modal-warning {
+  border: 1px solid rgba(200,170,110,.25);
+  background: rgba(200,170,110,.06);
+  color: #d4bd91;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.modal .primary-button {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  background: #e1e8f3;
+  color: #08090c;
+  padding: 13px 20px;
+  border-radius: 7px;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: .25s;
+  z-index: 30;
+  text-align: center;
+  max-width: calc(100% - 30px);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media(max-width:650px) {
+  .container { width: min(100% - 30px, 1100px); }
+  header { height: 65px; }
+  .header-right { gap: 12px; }
+  .header-link { display: none; }
+  .hero { min-height: 420px; padding: 65px 0; }
+  .hero h1 { letter-spacing: -4px; margin: 30px 0 20px; }
+  .hero-description { font-size: 9px; letter-spacing: 2px; }
+  .section { padding: 45px 0; }
+  .section-heading { align-items: start; flex-direction: column; }
+  .section-note { text-align: left; }
+  .category-grid { grid-template-columns: 1fr; }
+  .category-card { min-height: 130px; }
+  .editor { padding: 20px; }
+  .editor-content { grid-template-columns: 1fr; }
+  .full-width { grid-column: auto; }
+  .editor-footer { align-items: stretch; flex-direction: column; }
+  .primary-button { width: 100%; }
+  .history-item { grid-template-columns: 42px 1fr 70px; gap: 8px; }
+  footer { align-items: flex-start; flex-direction: column; }
+  .footer-text { text-align: left; }
+}
+</style>
 </head>
+
 <body>
-<div class="shell">
-  <header>
-    <a class="brand" href="#">ONE <span>WORD.</span></a>
-    <div class="header-right">
-      <div class="status"><i class="dot"></i> ONE OWNER AT A TIME</div>
-      <a class="history-link" href="#history">History ↘</a>
+
+<header class="container">
+  <a href="#" class="logo">ONE WORD.</a>
+  <div class="header-right">
+    <a href="#history" class="header-link" data-i18n="historyNav">HISTORY</a>
+    <select class="language-select" id="languageSelect" aria-label="Language">
+      <option value="en">EN</option>
+      <option value="ru">RU</option>
+      <option value="uk">UA</option>
+      <option value="de">DE</option>
+      <option value="fr">FR</option>
+      <option value="es">ES</option>
+      <option value="pt">PT</option>
+    </select>
+  </div>
+</header>
+
+<main>
+
+<section class="hero container">
+  <div class="eyebrow" data-i18n="topline">ONE OWNER AT A TIME</div>
+  <h1 id="heroWord">SILENCE</h1>
+  <div class="hero-description" data-i18n="moment">THE WORD OF THE MOMENT</div>
+  <div class="hero-bottom">
+    <div class="current-owner" data-i18n="initialOwner">A MOMENT WAITING TO BE OWNED</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow" data-i18n="ownership">OWNERSHIP</div>
+        <h2 data-i18n="fiveElements">Five ways to own a moment.</h2>
+      </div>
+      <div class="section-note" data-i18n="independent">
+        Each category has its own owner and price.
+      </div>
     </div>
-  </header>
 
-  <main>
-    <section class="hero">
-      <div class="eyebrow">THE WORD OF THE MOMENT</div>
-      <h1 id="main-word">SILENCE</h1>
-      <div class="tagline">One word. One owner. Until the next.</div>
-      <div class="hero-rule"></div>
-      <div class="price-label">NEXT WORD PRICE</div>
-      <div class="price" id="hero-price">$0.01 <small>USD</small></div>
-      <div class="owner-line" id="hero-owner">CURRENT WORD · INITIAL STATE</div>
-      <button class="primary" id="hero-buy">OWN THE WORD</button>
-      <div class="micro">A MOMENT IN THE HISTORY OF THE INTERNET.</div>
-    </section>
+    <div class="category-grid" id="categoryGrid"></div>
+  </div>
+</section>
 
-    <section class="categories" id="categories">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">THE OWNERSHIP SYSTEM</div>
-          <h2 class="section-title">Five ways to leave your mark.</h2>
+<section class="section" id="own">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow" data-i18n="makeYourMark">MAKE YOUR MARK</div>
+        <h2 data-i18n="customize">Choose what you want to own.</h2>
+      </div>
+    </div>
+
+    <div class="editor">
+      <div class="editor-title">
+        <h3 id="editorCategoryTitle">WORD</h3>
+        <span class="category-index" data-i18n="livePreview">LIVE PREVIEW</span>
+      </div>
+
+      <div class="editor-content" id="editorFields"></div>
+
+      <div class="editor-footer">
+        <div class="price-info">
+          <span data-i18n="nextPrice">NEXT PURCHASE PRICE</span>
+          <strong id="editorPrice">$0.01</strong>
         </div>
-        <div class="section-note">Each category has its own owner<br>and independent price.</div>
+        <button class="primary-button" id="buyButton" data-i18n="ownButton">
+          OWN THE WORD
+        </button>
       </div>
-      <div class="category-grid">
-        <button class="category active" data-category="word"><span class="cat-num">01 / 05</span><span class="cat-name">WORD</span><span class="cat-price" id="price-word">$0.01</span><span class="cat-desc">Replace the word of the moment.</span></button>
-        <button class="category" data-category="wordColor"><span class="cat-num">02 / 05</span><span class="cat-name">WORD COLOR</span><span class="cat-price" id="price-wordColor">$0.01</span><span class="cat-desc">Choose the color of the word.</span></button>
-        <button class="category" data-category="background"><span class="cat-num">03 / 05</span><span class="cat-name">BACKGROUND</span><span class="cat-price" id="price-background">$0.01</span><span class="cat-desc">Change the site's background.</span></button>
-        <button class="category" data-category="wordFont"><span class="cat-num">04 / 05</span><span class="cat-name">WORD FONT</span><span class="cat-price" id="price-wordFont">$0.01</span><span class="cat-desc">Choose the typeface of the word.</span></button>
-        <button class="category" data-category="siteFont"><span class="cat-num">05 / 05</span><span class="cat-name">SITE FONT</span><span class="cat-price" id="price-siteFont">$0.01</span><span class="cat-desc">Change the typeface of the interface.</span></button>
-      </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <section class="editor">
-      <div class="editor-top">
-        <div class="editor-title" id="editor-title">01 / WORD</div>
-        <div class="editor-price" id="editor-price">NEXT PRICE · $0.01</div>
+<section class="section" id="history">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow" data-i18n="theRecord">THE RECORD</div>
+        <h2 data-i18n="historyTitle">History of ownership.</h2>
       </div>
-      <div id="editor-controls" style="grid-column:1/-1"></div>
-      <div class="preview-box" id="preview-box">PREVIEW — CHANGES ARE LOCAL TO THIS PAGE</div>
-      <div class="editor-actions">
-        <div class="disabled-note">Preview your choice here. Publishing changes will be enabled after the secure payment system is connected.</div>
-        <button class="secondary" id="purchase-selected">CONTINUE TO OWNERSHIP</button>
+      <div class="section-note" data-i18n="historySubtitle">
+        Every change leaves a mark.
       </div>
-    </section>
+    </div>
+    <div id="historyContent"></div>
+  </div>
+</section>
 
-    <section class="history" id="history">
-      <div class="section-head">
-        <div><div class="section-kicker">THE RECORD</div><h2 class="section-title">History of ownership.</h2></div>
-        <div class="section-note">Every change. One timeline.</div>
-      </div>
-      <div class="history-empty" id="history-content">No ownership changes yet.<br>The first entry will appear here when the first verified purchase is completed.</div>
-    </section>
-  </main>
+</main>
 
-  <footer>
-    <div><strong>ONE WORD.</strong> ONE OWNER AT A TIME.</div>
-    <div>A MOMENT IN THE HISTORY OF THE INTERNET.</div>
-  </footer>
-</div>
+<footer class="container">
+  <div class="footer-logo">ONE WORD.</div>
+  <div class="footer-text" data-i18n="footerText">
+    A MOMENT IN THE HISTORY OF THE INTERNET.
+  </div>
+</footer>
 
-<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
+<div class="modal-overlay" id="purchaseModal">
   <div class="modal">
-    <button class="modal-close" id="modal-close" aria-label="Close">×</button>
-    <div class="modal-kicker" id="modal-kicker">01 / WORD</div>
-    <h2 id="modal-title">Make it yours.</h2>
-    <p id="modal-description">One word. One owner. Until the next.</p>
-    <div class="modal-total"><span>NEXT PRICE</span><strong id="modal-price">$0.01 USD</strong></div>
-    <button class="primary" id="modal-continue">CONTINUE</button>
-    <div class="notice">Payment is not connected yet. No charge will be made and no ownership will change.</div>
+    <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+    <div class="eyebrow" data-i18n="almostThere">ALMOST THERE</div>
+    <h3 data-i18n="purchaseTitle">Own your moment.</h3>
+    <p data-i18n="purchaseDescription">
+      You are about to become the next owner of this category.
+    </p>
+    <div class="modal-price" id="modalPrice">$0.01</div>
+    <div class="modal-warning" data-i18n="paymentUnavailable">
+      Online payments are not connected yet. Your selection will not be charged and ownership will not change.
+    </div>
+    <button class="primary-button" id="modalConfirm" data-i18n="understood">
+      UNDERSTOOD
+    </button>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-  const initialState = {
-    word:"SILENCE",
-    wordColor:"#f2f4f7",
-    background:"#08090b",
-    wordFont:"Space Grotesk",
-    siteFont:"Manrope"
-  };
+const translations = {
+  en: {
+    historyNav:"HISTORY",
+    topline:"ONE OWNER AT A TIME",
+    moment:"THE WORD OF THE MOMENT",
+    initialOwner:"A MOMENT WAITING TO BE OWNED",
+    ownership:"OWNERSHIP",
+    fiveElements:"Five ways to own a moment.",
+    independent:"Each category has its own owner and price.",
+    makeYourMark:"MAKE YOUR MARK",
+    customize:"Choose what you want to own.",
+    livePreview:"LIVE PREVIEW",
+    nextPrice:"NEXT PURCHASE PRICE",
+    ownButton:"OWN THE WORD",
+    theRecord:"THE RECORD",
+    historyTitle:"History of ownership.",
+    historySubtitle:"Every change leaves a mark.",
+    emptyHistory:"No ownership changes yet.",
+    emptyHistorySub:"The history of ONE WORD starts with you.",
+    footerText:"A MOMENT IN THE HISTORY OF THE INTERNET.",
+    almostThere:"ALMOST THERE",
+    purchaseTitle:"Own your moment.",
+    purchaseDescription:"You are about to become the next owner of this category.",
+    paymentUnavailable:"Online payments are not connected yet. Your selection will not be charged and ownership will not change.",
+    understood:"UNDERSTOOD",
+    word:"WORD",
+    wordColor:"WORD COLOR",
+    background:"BACKGROUND",
+    wordFont:"WORD FONT",
+    siteFont:"SITE FONT",
+    owner:"NO OWNER",
+    editWord:"YOUR WORD",
+    editWordPlaceholder:"ENTER ONE WORD",
+    chooseColor:"CHOOSE COLOR",
+    chooseBackground:"BACKGROUND COLOR",
+    chooseFont:"CHOOSE FONT",
+    preview:"PREVIEW",
+    invalidWord:"Enter one word using letters, hyphens or apostrophes. Maximum 30 characters.",
+    wordDescription:"The word displayed at the center of the website.",
+    wordColorDescription:"The color of the central word.",
+    backgroundDescription:"The background color of the website.",
+    wordFontDescription:"The font used for the central word.",
+    siteFontDescription:"The font used throughout the interface.",
+    toastUnavailable:"Payments are not available yet.",
+    newValue:"New value",
+    previousValue:"Previous value",
+    category:"Category",
+    date:"Date",
+    number:"Operation"
+  },
 
-  const categoryInfo = {
-    word:{label:"WORD",number:"01"},
-    wordColor:{label:"WORD COLOR",number:"02"},
-    background:{label:"BACKGROUND",number:"03"},
-    wordFont:{label:"WORD FONT",number:"04"},
-    siteFont:{label:"SITE FONT",number:"05"}
-  };
+  ru: {
+    historyNav:"ИСТОРИЯ",
+    topline:"ОДИН ВЛАДЕЛЕЦ ЗА РАЗ",
+    moment:"СЛОВО МОМЕНТА",
+    initialOwner:"МОМЕНТ, КОТОРЫЙ ЖДЁТ СВОЕГО ВЛАДЕЛЬЦА",
+    ownership:"ВЛАДЕНИЕ",
+    fiveElements:"Пять способов стать частью момента.",
+    independent:"У каждой категории свой владелец и своя цена.",
+    makeYourMark:"ОСТАВЬ СВОЙ СЛЕД",
+    customize:"Выбери, чем хочешь владеть.",
+    livePreview:"ПРЕДПРОСМОТР",
+    nextPrice:"ЦЕНА СЛЕДУЮЩЕЙ ПОКУПКИ",
+    ownButton:"СТАТЬ ВЛАДЕЛЬЦЕМ",
+    theRecord:"ЛЕТОПИСЬ",
+    historyTitle:"История владения.",
+    historySubtitle:"Каждое изменение оставляет след.",
+    emptyHistory:"Пока нет изменений владения.",
+    emptyHistorySub:"История ONE WORD начинается с тебя.",
+    footerText:"МОМЕНТ В ИСТОРИИ ИНТЕРНЕТА.",
+    almostThere:"ЕЩЁ НЕМНОГО",
+    purchaseTitle:"Стань владельцем момента.",
+    purchaseDescription:"Ты собираешься стать следующим владельцем этой категории.",
+    paymentUnavailable:"Онлайн-оплата пока не подключена. Деньги не будут списаны, а владелец и цена не изменятся.",
+    understood:"ПОНЯТНО",
+    word:"СЛОВО",
+    wordColor:"ЦВЕТ СЛОВА",
+    background:"ФОН",
+    wordFont:"ШРИФТ СЛОВА",
+    siteFont:"ШРИФТ САЙТА",
+    owner:"НЕТ ВЛАДЕЛЬЦА",
+    editWord:"ТВОЁ СЛОВО",
+    editWordPlaceholder:"ВВЕДИ ОДНО СЛОВО",
+    chooseColor:"ВЫБЕРИ ЦВЕТ",
+    chooseBackground:"ЦВЕТ ФОНА",
+    chooseFont:"ВЫБЕРИ ШРИФТ",
+    preview:"ПРЕДПРОСМОТР",
+    invalidWord:"Введи одно слово: только буквы, дефисы или апострофы. Максимум 30 символов.",
+    wordDescription:"Слово, отображаемое в центре сайта.",
+    wordColorDescription:"Цвет центрального слова.",
+    backgroundDescription:"Цвет фона сайта.",
+    wordFontDescription:"Шрифт центрального слова.",
+    siteFontDescription:"Шрифт всего интерфейса.",
+    toastUnavailable:"Оплата пока недоступна.",
+    newValue:"Новое значение",
+    previousValue:"Предыдущее значение",
+    category:"Категория",
+    date:"Дата",
+    number:"Операция"
+  },
 
-  // Independent starting prices: one cent for every category.
-  // Only verified server-side payment can update prices and ownership.
-  const prices = {
-    word:0.01,
-    wordColor:0.01,
-    background:0.01,
-    wordFont:0.01,
-    siteFont:0.01
-  };
+  uk: {
+    historyNav:"ІСТОРІЯ",
+    topline:"ОДИН ВЛАСНИК ЗА РАЗ",
+    moment:"СЛОВО МОМЕНТУ",
+    initialOwner:"МОМЕНТ, ЩО ЧЕКАЄ НА СВОГО ВЛАСНИКА",
+    ownership:"ВОЛОДІННЯ",
+    fiveElements:"П'ять способів стати частиною моменту.",
+    independent:"Кожна категорія має власного власника та ціну.",
+    makeYourMark:"ЗАЛИШ СВІЙ СЛІД",
+    customize:"Обери, чим хочеш володіти.",
+    livePreview:"ПОПЕРЕДНІЙ ПЕРЕГЛЯД",
+    nextPrice:"ЦІНА НАСТУПНОЇ ПОКУПКИ",
+    ownButton:"СТАТИ ВЛАСНИКОМ",
+    theRecord:"ЛІТОПИС",
+    historyTitle:"Історія володіння.",
+    historySubtitle:"Кожна зміна залишає слід.",
+    emptyHistory:"Поки немає змін володіння.",
+    emptyHistorySub:"Історія ONE WORD починається з тебе.",
+    footerText:"МОМЕНТ В ІСТОРІЇ ІНТЕРНЕТУ.",
+    almostThere:"ЩЕ ТРОХИ",
+    purchaseTitle:"Стань власником моменту.",
+    purchaseDescription:"Ти збираєшся стати наступним власником цієї категорії.",
+    paymentUnavailable:"Онлайн-оплату ще не підключено. Кошти не будуть списані, а власник і ціна не зміняться.",
+    understood:"ЗРОЗУМІЛО",
+    word:"СЛОВО",
+    wordColor:"КОЛІР СЛОВА",
+    background:"ТЛО",
+    wordFont:"ШРИФТ СЛОВА",
+    siteFont:"ШРИФТ САЙТУ",
+    owner:"НЕМАЄ ВЛАСНИКА",
+    editWord:"ТВОЄ СЛОВО",
+    editWordPlaceholder:"ВВЕДИ ОДНЕ СЛОВО",
+    chooseColor:"ОБЕРИ КОЛІР",
+    chooseBackground:"КОЛІР ТЛА",
+    chooseFont:"ОБЕРИ ШРИФТ",
+    preview:"ПОПЕРЕДНІЙ ПЕРЕГЛЯД",
+    invalidWord:"Введи одне слово: лише літери, дефіси або апострофи. Максимум 30 символів.",
+    wordDescription:"Слово, яке відображається в центрі сайту.",
+    wordColorDescription:"Колір центрального слова.",
+    backgroundDescription:"Колір тла сайту.",
+    wordFontDescription:"Шрифт центрального слова.",
+    siteFontDescription:"Шрифт усього інтерфейсу.",
+    toastUnavailable:"Оплата поки недоступна.",
+    newValue:"Нове значення",
+    previousValue:"Попереднє значення",
+    category:"Категорія",
+    date:"Дата",
+    number:"Операція"
+  },
 
-  let currentCategory = "word";
-  let previewState = {...initialState};
+  de: {
+    historyNav:"VERLAUF",
+    topline:"EIN EIGENTÜMER ZUR ZEIT",
+    moment:"DAS WORT DES MOMENTS",
+    initialOwner:"EIN MOMENT, DER AUF SEINEN BESITZER WARTET",
+    ownership:"EIGENTUM",
+    fiveElements:"Fünf Wege, einen Moment zu besitzen.",
+    independent:"Jede Kategorie hat ihren eigenen Besitzer und Preis.",
+    makeYourMark:"HINTERLASSE DEINE SPUR",
+    customize:"Wähle, was du besitzen möchtest.",
+    livePreview:"LIVE-VORSCHAU",
+    nextPrice:"PREIS DES NÄCHSTEN KAUFS",
+    ownButton:"WORT BESITZEN",
+    theRecord:"DAS ARCHIV",
+    historyTitle:"Eigentumsgeschichte.",
+    historySubtitle:"Jede Änderung hinterlässt eine Spur.",
+    emptyHistory:"Noch keine Eigentumsänderungen.",
+    emptyHistorySub:"Die Geschichte von ONE WORD beginnt mit dir.",
+    footerText:"EIN MOMENT IN DER GESCHICHTE DES INTERNETS.",
+    almostThere:"FAST GESCHAFFT",
+    purchaseTitle:"Besitze deinen Moment.",
+    purchaseDescription:"Du wirst der nächste Besitzer dieser Kategorie.",
+    paymentUnavailable:"Online-Zahlungen sind noch nicht verfügbar. Es wird nichts abgebucht und das Eigentum ändert sich nicht.",
+    understood:"VERSTANDEN",
+    word:"WORT",
+    wordColor:"WORTFARBE",
+    background:"HINTERGRUND",
+    wordFont:"WORTSCHRIFT",
+    siteFont:"WEBSITE-SCHRIFT",
+    owner:"KEIN BESITZER",
+    editWord:"DEIN WORT",
+    editWordPlaceholder:"EIN WORT EINGEBEN",
+    chooseColor:"FARBE WÄHLEN",
+    chooseBackground:"HINTERGRUNDFARBE",
+    chooseFont:"SCHRIFT WÄHLEN",
+    preview:"VORSCHAU",
+    invalidWord:"Gib ein Wort mit Buchstaben, Bindestrichen oder Apostrophen ein. Maximal 30 Zeichen.",
+    wordDescription:"Das Wort in der Mitte der Website.",
+    wordColorDescription:"Die Farbe des zentralen Wortes.",
+    backgroundDescription:"Die Hintergrundfarbe der Website.",
+    wordFontDescription:"Die Schrift des zentralen Wortes.",
+    siteFontDescription:"Die Schrift der gesamten Benutzeroberfläche.",
+    toastUnavailable:"Zahlungen sind noch nicht verfügbar.",
+    newValue:"Neuer Wert",
+    previousValue:"Vorheriger Wert",
+    category:"Kategorie",
+    date:"Datum",
+    number:"Vorgang"
+  },
 
-  const $ = id => document.getElementById(id);
-  const money = value => "$" + value.toFixed(2);
+  fr: {
+    historyNav:"HISTORIQUE",
+    topline:"UN SEUL PROPRIÉTAIRE À LA FOIS",
+    moment:"LE MOT DU MOMENT",
+    initialOwner:"UN MOMENT QUI ATTEND SON PROPRIÉTAIRE",
+    ownership:"PROPRIÉTÉ",
+    fiveElements:"Cinq façons de posséder un moment.",
+    independent:"Chaque catégorie possède son propre propriétaire et son prix.",
+    makeYourMark:"LAISSE TA TRACE",
+    customize:"Choisis ce que tu souhaites posséder.",
+    livePreview:"APERÇU EN DIRECT",
+    nextPrice:"PRIX DU PROCHAIN ACHAT",
+    ownButton:"POSSÉDER LE MOT",
+    theRecord:"LES ARCHIVES",
+    historyTitle:"Historique de propriété.",
+    historySubtitle:"Chaque changement laisse une trace.",
+    emptyHistory:"Aucun changement de propriété pour le moment.",
+    emptyHistorySub:"L'histoire de ONE WORD commence avec toi.",
+    footerText:"UN MOMENT DANS L'HISTOIRE D'INTERNET.",
+    almostThere:"PRESQUE",
+    purchaseTitle:"Possède ton moment.",
+    purchaseDescription:"Tu es sur le point de devenir le prochain propriétaire de cette catégorie.",
+    paymentUnavailable:"Les paiements en ligne ne sont pas encore disponibles. Aucun montant ne sera débité et la propriété ne changera pas.",
+    understood:"COMPRIS",
+    word:"MOT",
+    wordColor:"COULEUR DU MOT",
+    background:"ARRIÈRE-PLAN",
+    wordFont:"POLICE DU MOT",
+    siteFont:"POLICE DU SITE",
+    owner:"AUCUN PROPRIÉTAIRE",
+    editWord:"TON MOT",
+    editWordPlaceholder:"ENTRE UN MOT",
+    chooseColor:"CHOISIR LA COULEUR",
+    chooseBackground:"COULEUR DE FOND",
+    chooseFont:"CHOISIR LA POLICE",
+    preview:"APERÇU",
+    invalidWord:"Entre un seul mot avec des lettres, tirets ou apostrophes. 30 caractères maximum.",
+    wordDescription:"Le mot affiché au centre du site.",
+    wordColorDescription:"La couleur du mot central.",
+    backgroundDescription:"La couleur de fond du site.",
+    wordFontDescription:"La police du mot central.",
+    siteFontDescription:"La police de toute l'interface.",
+    toastUnavailable:"Les paiements ne sont pas encore disponibles.",
+    newValue:"Nouvelle valeur",
+    previousValue:"Valeur précédente",
+    category:"Catégorie",
+    date:"Date",
+    number:"Opération"
+  },
 
-  function escapeHtml(value){
-    return value.replace(/[&<>"']/g,char=>({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-    })[char]);
+  es: {
+    historyNav:"HISTORIAL",
+    topline:"UN PROPIETARIO A LA VEZ",
+    moment:"LA PALABRA DEL MOMENTO",
+    initialOwner:"UN MOMENTO QUE ESPERA A SU PROPIETARIO",
+    ownership:"PROPIEDAD",
+    fiveElements:"Cinco formas de poseer un momento.",
+    independent:"Cada categoría tiene su propio propietario y precio.",
+    makeYourMark:"DEJA TU HUELLA",
+    customize:"Elige lo que quieres poseer.",
+    livePreview:"VISTA PREVIA",
+    nextPrice:"PRECIO DE LA PRÓXIMA COMPRA",
+    ownButton:"POSEER LA PALABRA",
+    theRecord:"EL REGISTRO",
+    historyTitle:"Historial de propiedad.",
+    historySubtitle:"Cada cambio deja una huella.",
+    emptyHistory:"Todavía no hay cambios de propiedad.",
+    emptyHistorySub:"La historia de ONE WORD comienza contigo.",
+    footerText:"UN MOMENTO EN LA HISTORIA DE INTERNET.",
+    almostThere:"CASI LISTO",
+    purchaseTitle:"Sé dueño de tu momento.",
+    purchaseDescription:"Estás a punto de convertirte en el próximo propietario de esta categoría.",
+    paymentUnavailable:"Los pagos en línea aún no están disponibles. No se realizará ningún cargo y la propiedad no cambiará.",
+    understood:"ENTENDIDO",
+    word:"PALABRA",
+    wordColor:"COLOR DE LA PALABRA",
+    background:"FONDO",
+    wordFont:"TIPOGRAFÍA DE LA PALABRA",
+    siteFont:"TIPOGRAFÍA DEL SITIO",
+    owner:"SIN PROPIETARIO",
+    editWord:"TU PALABRA",
+    editWordPlaceholder:"INTRODUCE UNA PALABRA",
+    chooseColor:"ELIGE UN COLOR",
+    chooseBackground:"COLOR DE FONDO",
+    chooseFont:"ELIGE UNA TIPOGRAFÍA",
+    preview:"VISTA PREVIA",
+    invalidWord:"Introduce una palabra con letras, guiones o apóstrofos. Máximo 30 caracteres.",
+    wordDescription:"La palabra que aparece en el centro del sitio.",
+    wordColorDescription:"El color de la palabra central.",
+    backgroundDescription:"El color de fondo del sitio.",
+    wordFontDescription:"La tipografía de la palabra central.",
+    siteFontDescription:"La tipografía de toda la interfaz.",
+    toastUnavailable:"Los pagos todavía no están disponibles.",
+    newValue:"Nuevo valor",
+    previousValue:"Valor anterior",
+    category:"Categoría",
+    date:"Fecha",
+    number:"Operación"
+  },
+
+  pt: {
+    historyNav:"HISTÓRICO",
+    topline:"UM DONO DE CADA VEZ",
+    moment:"A PALAVRA DO MOMENTO",
+    initialOwner:"UM MOMENTO À ESPERA DO SEU DONO",
+    ownership:"PROPRIEDADE",
+    fiveElements:"Cinco maneiras de possuir um momento.",
+    independent:"Cada categoria tem seu próprio dono e preço.",
+    makeYourMark:"DEIXE SUA MARCA",
+    customize:"Escolha o que deseja possuir.",
+    livePreview:"PRÉ-VISUALIZAÇÃO",
+    nextPrice:"PREÇO DA PRÓXIMA COMPRA",
+    ownButton:"SEJA DONO DA PALAVRA",
+    theRecord:"O REGISTRO",
+    historyTitle:"Histórico de propriedade.",
+    historySubtitle:"Cada mudança deixa uma marca.",
+    emptyHistory:"Ainda não há alterações de propriedade.",
+    emptyHistorySub:"A história da ONE WORD começa com você.",
+    footerText:"UM MOMENTO NA HISTÓRIA DA INTERNET.",
+    almostThere:"QUASE LÁ",
+    purchaseTitle:"Seja dono do seu momento.",
+    purchaseDescription:"Você está prestes a se tornar o próximo dono desta categoria.",
+    paymentUnavailable:"Os pagamentos online ainda não estão disponíveis. Nenhuma cobrança será feita e a propriedade não será alterada.",
+    understood:"ENTENDI",
+    word:"PALAVRA",
+    wordColor:"COR DA PALAVRA",
+    background:"FUNDO",
+    wordFont:"FONTE DA PALAVRA",
+    siteFont:"FONTE DO SITE",
+    owner:"SEM PROPRIETÁRIO",
+    editWord:"SUA PALAVRA",
+    editWordPlaceholder:"DIGITE UMA PALAVRA",
+    chooseColor:"ESCOLHA A COR",
+    chooseBackground:"COR DO FUNDO",
+    chooseFont:"ESCOLHA A FONTE",
+    preview:"PRÉ-VISUALIZAÇÃO",
+    invalidWord:"Digite uma palavra com letras, hífens ou apóstrofos. Máximo de 30 caracteres.",
+    wordDescription:"A palavra exibida no centro do site.",
+    wordColorDescription:"A cor da palavra central.",
+    backgroundDescription:"A cor de fundo do site.",
+    wordFontDescription:"A fonte da palavra central.",
+    siteFontDescription:"A fonte de toda a interface.",
+    toastUnavailable:"Os pagamentos ainda não estão disponíveis.",
+    newValue:"Novo valor",
+    previousValue:"Valor anterior",
+    category:"Categoria",
+    date:"Data",
+    number:"Operação"
   }
+};
 
-  function applyPreview(){
-    $("main-word").textContent = previewState.word || " ";
-    $("main-word").style.color = previewState.wordColor;
-    $("main-word").style.fontFamily = `"${previewState.wordFont}",sans-serif`;
-    document.body.style.background =
-      `radial-gradient(ellipse at 50% 30%,rgba(80,100,130,.13),transparent 42%),linear-gradient(180deg,${previewState.background},#07080a)`;
-    document.body.style.fontFamily = `"${previewState.siteFont}",sans-serif`;
-    $("preview-box").textContent = `PREVIEW · ${previewState.word}`;
-    $("preview-box").style.color = previewState.wordColor;
-    $("preview-box").style.background = previewState.background;
-    $("preview-box").style.fontFamily = `"${previewState.siteFont}",sans-serif`;
-  }
+const categories = [
+  {id:"word", key:"word", value:"SILENCE"},
+  {id:"wordColor", key:"wordColor", value:"#f0f1f4"},
+  {id:"background", key:"background", value:"#08090c"},
+  {id:"wordFont", key:"wordFont", value:"Space Grotesk"},
+  {id:"siteFont", key:"siteFont", value:"Inter"}
+];
 
-  function renderCategory(category){
-    currentCategory = category;
-    document.querySelectorAll(".category").forEach(btn=>{
-      btn.classList.toggle("active",btn.dataset.category===category);
-    });
+// Каждая категория имеет собственную цену.
+// Цена изменяется только после подтверждения оплаты сервером.
+const prices = {
+  word:0.01,
+  wordColor:0.01,
+  background:0.01,
+  wordFont:0.01,
+  siteFont:0.01
+};
 
-    const info = categoryInfo[category];
-    $("editor-title").textContent = `${info.number} / ${info.label}`;
-    $("editor-price").textContent = `NEXT PRICE · ${money(prices[category])}`;
-    const controls = $("editor-controls");
+const owners = {
+  word:null,
+  wordColor:null,
+  background:null,
+  wordFont:null,
+  siteFont:null
+};
 
-    if(category==="word"){
-      controls.innerHTML = `
-        <label class="control-label" for="word-input">YOUR WORD</label>
-        <input class="field" id="word-input" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Enter one word" value="${escapeHtml(previewState.word)}">
-        <div class="control-help">One word only · Up to 30 characters · No spaces or numbers. Letters, hyphens and apostrophes are allowed.</div>`;
-      $("word-input").addEventListener("input",event=>{
-        const cleaned = event.target.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿА-Яа-яЁё'-]/g,"").slice(0,30);
-        if(cleaned!==event.target.value) event.target.value=cleaned;
-        previewState.word=cleaned.toUpperCase();
-        applyPreview();
-      });
-    }else if(category==="wordColor"||category==="background"){
-      const key=category;
-      controls.innerHTML=`
-        <label class="control-label" for="color-input">${category==="wordColor"?"SELECT WORD COLOR":"SELECT BACKGROUND COLOR"}</label>
-        <div class="color-row"><input type="color" id="color-input" value="${previewState[key]}"><span class="color-value" id="color-value">${previewState[key].toUpperCase()}</span></div>
-        <div class="control-help">Choose a color. The preview updates immediately; the live site changes only after a verified purchase.</div>`;
-      $("color-input").addEventListener("input",event=>{
-        previewState[key]=event.target.value;
-        $("color-value").textContent=event.target.value.toUpperCase();
-        applyPreview();
-      });
-    }else{
-      const key=category;
-      const options=category==="wordFont"
-        ?["Space Grotesk","Manrope","DM Mono","Georgia","Arial"]
-        :["Manrope","Space Grotesk","DM Mono","Georgia","Arial"];
-      controls.innerHTML=`
-        <label class="control-label" for="font-select">${category==="wordFont"?"SELECT WORD TYPEFACE":"SELECT SITE TYPEFACE"}</label>
-        <select class="select" id="font-select">${options.map(font=>`<option ${previewState[key]===font?"selected":""}>${font}</option>`).join("")}</select>
-        <div class="control-help">Select a typeface and see the preview. Additional fonts can be added later.</div>`;
-      $("font-select").addEventListener("change",event=>{
-        previewState[key]=event.target.value;
-        applyPreview();
-      });
+let selectedCategory = "word";
+let pendingPurchase = null;
+
+const fontOptions = [
+  "Space Grotesk",
+  "Inter",
+  "Playfair Display",
+  "DM Mono",
+  "Roboto Mono"
+];
+
+const $ = id => document.getElementById(id);
+
+function t(key) {
+  return translations[currentLanguage][key] || translations.en[key] || key;
+}
+
+let currentLanguage = "en";
+
+function formatPrice(value) {
+  return "$" + value.toFixed(2);
+}
+
+function getCategoryName(id) {
+  return t(id);
+}
+
+function getCategoryValue(id) {
+  return categories.find(c => c.id === id).value;
+}
+
+function applyTranslations() {
+  document.documentElement.lang = currentLanguage;
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+    if (translations[currentLanguage][key]) {
+      element.textContent = t(key);
     }
-    applyPreview();
+  });
+
+  $("languageSelect").value = currentLanguage;
+
+  renderCategories();
+  renderEditor();
+  renderHistory();
+}
+
+function setLanguage(language) {
+  if (!translations[language]) return;
+
+  currentLanguage = language;
+
+  try {
+    localStorage.setItem("oneword-language", language);
+  } catch(e) {}
+
+  applyTranslations();
+}
+
+function renderCategories() {
+  const grid = $("categoryGrid");
+
+  grid.innerHTML = categories.map((category, index) => {
+    let value = getCategoryValue(category.id);
+
+    if (category.id === "wordColor") {
+      value = value.toUpperCase();
+    }
+
+    if (category.id === "background") {
+      value = value.toUpperCase();
+    }
+
+    if (category.id === "word") {
+      value = value;
+    }
+
+    if (category.id === "wordFont" || category.id === "siteFont") {
+      value = value;
+    }
+
+    return `
+      <div class="category-card ${selectedCategory === category.id ? "active" : ""}"
+           data-category="${category.id}">
+        <div class="category-top">
+          <span class="category-name">${getCategoryName(category.id)}</span>
+          <span class="category-index">0${index + 1}</span>
+        </div>
+        <div class="category-value">${escapeHTML(value)}</div>
+        <div class="category-bottom">
+          <span class="category-price">${formatPrice(prices[category.id])}</span>
+          <span class="category-owner">${owners[category.id] || t("owner")}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".category-card").forEach(card => {
+    card.addEventListener("click", () => {
+      selectCategory(card.dataset.category);
+      $("own").scrollIntoView({behavior:"smooth"});
+    });
+  });
+}
+
+function selectCategory(id) {
+  selectedCategory = id;
+  renderCategories();
+  renderEditor();
+}
+
+function renderEditor() {
+  const category = categories.find(c => c.id === selectedCategory);
+  $("editorCategoryTitle").textContent = getCategoryName(selectedCategory);
+  $("editorPrice").textContent = formatPrice(prices[selectedCategory]);
+
+  let fields = "";
+
+  if (selectedCategory === "word") {
+    fields = `
+      <div class="field full-width">
+        <label>${t("editWord")}</label>
+        <input type="text" id="wordInput"
+          maxlength="30"
+          placeholder="${t("editWordPlaceholder")}"
+          value="${escapeHTML(category.value)}">
+      </div>
+      <div class="field full-width">
+        <label>${t("preview")}</label>
+        <div class="editor-preview">
+          <span id="wordPreview">${escapeHTML(category.value)}</span>
+        </div>
+      </div>
+    `;
   }
 
-  function openPurchaseModal(category){
-    const info=categoryInfo[category];
-    $("modal-kicker").textContent=`${info.number} / ${info.label}`;
-    $("modal-title").textContent=category==="word"?"Own the next word.":`Own the ${info.label.toLowerCase()}.`;
-    $("modal-description").textContent=category==="word"
-      ?`Your proposed word: “${previewState.word||"—"}”. One word. One owner. Until the next.`
-      :"Your selected change is ready to preview.";
-    $("modal-price").textContent=`${money(prices[category])} USD`;
-    $("modal").classList.add("open");
+  if (selectedCategory === "wordColor") {
+    fields = `
+      <div class="field">
+        <label>${t("chooseColor")}</label>
+        <input type="color" id="colorInput" value="${category.value}">
+      </div>
+      <div class="field">
+        <label>${t("preview")}</label>
+        <div class="editor-preview" style="background:#08090c">
+          <span id="colorPreview" style="color:${category.value}">SILENCE</span>
+        </div>
+      </div>
+    `;
   }
 
-  document.querySelectorAll(".category").forEach(button=>{
-    button.addEventListener("click",()=>renderCategory(button.dataset.category));
-  });
+  if (selectedCategory === "background") {
+    fields = `
+      <div class="field">
+        <label>${t("chooseBackground")}</label>
+        <input type="color" id="backgroundInput" value="${category.value}">
+      </div>
+      <div class="field">
+        <label>${t("preview")}</label>
+        <div class="editor-preview" id="backgroundPreview"
+             style="background:${category.value}">
+          <span style="color:#f0f1f4">SILENCE</span>
+        </div>
+      </div>
+    `;
+  }
 
-  $("hero-buy").addEventListener("click",()=>{
-    renderCategory("word");
-    document.querySelector(".categories").scrollIntoView({behavior:"smooth"});
-    setTimeout(()=>$("word-input")?.focus(),350);
-  });
+  if (selectedCategory === "wordFont" || selectedCategory === "siteFont") {
+    fields = `
+      <div class="field full-width">
+        <label>${t("chooseFont")}</label>
+        <select id="fontInput">
+          ${fontOptions.map(font => `
+            <option value="${font}" ${font === category.value ? "selected" : ""}>
+              ${font}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+      <div class="field full-width">
+        <label>${t("preview")}</label>
+        <div class="editor-preview">
+          <span id="fontPreview" style="font-family:'${category.value}',sans-serif">
+            SILENCE
+          </span>
+        </div>
+      </div>
+    `;
+  }
 
-  $("purchase-selected").addEventListener("click",()=>openPurchaseModal(currentCategory));
-  $("modal-close").addEventListener("click",()=>$("modal").classList.remove("open"));
-  $("modal").addEventListener("click",event=>{
-    if(event.target===$("modal")) $("modal").classList.remove("open");
-  });
+  $("editorFields").innerHTML = fields;
 
-  $("modal-continue").addEventListener("click",()=>{
-    $("modal").classList.remove("open");
-    alert("Payment is not connected yet. No payment was made and no ownership or price has changed.");
-  });
+  if (selectedCategory === "word") {
+    $("wordInput").addEventListener("input", event => {
+      const value = event.target.value.toUpperCase();
+      $("wordPreview").textContent = value || "SILENCE";
+    });
+  }
 
-  Object.keys(prices).forEach(category=>{
-    $("price-"+category).textContent=money(prices[category]);
-  });
-  $("hero-price").innerHTML=`${money(prices.word)} <small>USD</small>`;
-  renderCategory("word");
+  if (selectedCategory === "wordColor") {
+    $("colorInput").addEventListener("input", event => {
+      $("colorPreview").style.color = event.target.value;
+    });
+  }
+
+  if (selectedCategory === "background") {
+    $("backgroundInput").addEventListener("input", event => {
+      $("backgroundPreview").style.background = event.target.value;
+    });
+  }
+
+  if (selectedCategory === "wordFont" || selectedCategory === "siteFont") {
+    $("fontInput").addEventListener("change", event => {
+      $("fontPreview").style.fontFamily = `'${event.target.value}', sans-serif`;
+    });
+  }
+
+  $("buyButton").textContent = t("ownButton");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function getSelectedValue() {
+  if (selectedCategory === "word") {
+    const input = $("wordInput");
+    const value = input.value.trim();
+
+    const valid = /^[\p{L}\p{M}'’ʼ-]{1,30}$/u.test(value);
+
+    if (!valid) {
+      showToast(t("invalidWord"));
+      input.focus();
+      return null;
+    }
+
+    return value.toUpperCase();
+  }
+
+  if (selectedCategory === "wordColor") {
+    return $("colorInput").value;
+  }
+
+  if (selectedCategory === "background") {
+    return $("backgroundInput").value;
+  }
+
+  if (selectedCategory === "wordFont" || selectedCategory === "siteFont") {
+    return $("fontInput").value;
+  }
+
+  return null;
+}
+
+function openPurchaseModal() {
+  const value = getSelectedValue();
+  if (value === null) return;
+
+  pendingPurchase = {
+    category:selectedCategory,
+    value:value,
+    price:prices[selectedCategory]
+  };
+
+  $("modalPrice").textContent = formatPrice(pendingPurchase.price);
+  $("purchaseModal").classList.add("open");
+}
+
+function closePurchaseModal() {
+  $("purchaseModal").classList.remove("open");
+  pendingPurchase = null;
+}
+
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showToast.timeout);
+  showToast.timeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+function renderHistory() {
+  $("historyContent").innerHTML = `
+    <div class="history-empty">
+      <div class="history-mark">01 / ∞</div>
+      <div>${t("emptyHistory")}</div>
+      <div>${t("emptyHistorySub")}</div>
+    </div>
+  `;
+}
+
+function applyPreview() {
+  const word = categories.find(c => c.id === "word").value;
+  const wordColor = categories.find(c => c.id === "wordColor").value;
+  const background = categories.find(c => c.id === "background").value;
+  const wordFont = categories.find(c => c.id === "wordFont").value;
+  const siteFont = categories.find(c => c.id === "siteFont").value;
+
+  $("heroWord").textContent = word;
+  $("heroWord").style.color = wordColor;
+  $("heroWord").style.fontFamily = `'${wordFont}', sans-serif`;
+
+  document.body.style.background = background;
+  document.body.style.fontFamily = `'${siteFont}', sans-serif`;
+}
+
+$("buyButton").addEventListener("click", openPurchaseModal);
+$("closeModal").addEventListener("click", closePurchaseModal);
+$("modalConfirm").addEventListener("click", () => {
+  closePurchaseModal();
+  showToast(t("toastUnavailable"));
+});
+
+$("purchaseModal").addEventListener("click", event => {
+  if (event.target === $("purchaseModal")) {
+    closePurchaseModal();
+  }
+});
+
+$("languageSelect").addEventListener("change", event => {
+  setLanguage(event.target.value);
+});
+
+// Восстанавливаем выбранный язык при следующем посещении.
+try {
+  const savedLanguage = localStorage.getItem("oneword-language");
+  if (savedLanguage && translations[savedLanguage]) {
+    currentLanguage = savedLanguage;
+  }
+} catch(e) {}
+
+applyTranslations();
+applyPreview();
 </script>
+
 </body>
 </html>
