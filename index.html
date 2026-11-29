@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --bg: #08090c;
@@ -28,7 +30,6 @@
 }
 
 * { box-sizing: border-box; }
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -43,11 +44,8 @@ body {
 }
 
 button, input, select { font: inherit; }
-
 button { cursor: pointer; }
-
 a { color: inherit; text-decoration: none; }
-
 ::selection { background: #b8c9e5; color: #08090c; }
 
 .container {
@@ -134,7 +132,7 @@ header {
 }
 
 .hero h1 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--word-font);
   font-size: clamp(65px, 13vw, 142px);
   line-height: .95;
   letter-spacing: -8px;
@@ -255,6 +253,7 @@ header {
   justify-content: space-between;
   align-items: center;
   margin-top: 20px;
+  gap: 10px;
 }
 
 .category-price {
@@ -266,6 +265,8 @@ header {
 .category-owner {
   color: var(--muted);
   font-size: 10px;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .editor {
@@ -464,6 +465,12 @@ header {
   color: var(--accent);
 }
 
+.history-meta {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
 footer {
   border-top: 1px solid var(--line);
   padding: 30px 0;
@@ -626,7 +633,9 @@ footer {
   <h1 id="heroWord">SILENCE</h1>
   <div class="hero-description" data-i18n="moment">THE WORD OF THE MOMENT</div>
   <div class="hero-bottom">
-    <div class="current-owner" data-i18n="initialOwner">A MOMENT WAITING TO BE OWNED</div>
+    <div class="current-owner" id="heroOwner" data-i18n="initialOwner">
+      A MOMENT WAITING TO BE OWNED
+    </div>
   </div>
 </section>
 
@@ -721,43 +730,31 @@ footer {
 <div class="toast" id="toast"></div>
 
 <script>
+// ==========================================
+// TRANSLATIONS
+// ==========================================
+
 const translations = {
   en: {
-    historyNav:"HISTORY",
-    topline:"ONE OWNER AT A TIME",
-    moment:"THE WORD OF THE MOMENT",
-    initialOwner:"A MOMENT WAITING TO BE OWNED",
-    ownership:"OWNERSHIP",
-    fiveElements:"Five ways to own a moment.",
+    historyNav:"HISTORY", topline:"ONE OWNER AT A TIME",
+    moment:"THE WORD OF THE MOMENT", initialOwner:"A MOMENT WAITING TO BE OWNED",
+    ownership:"OWNERSHIP", fiveElements:"Five ways to own a moment.",
     independent:"Each category has its own owner and price.",
-    makeYourMark:"MAKE YOUR MARK",
-    customize:"Choose what you want to own.",
-    livePreview:"LIVE PREVIEW",
-    nextPrice:"NEXT PURCHASE PRICE",
-    ownButton:"OWN THE WORD",
-    theRecord:"THE RECORD",
-    historyTitle:"History of ownership.",
-    historySubtitle:"Every change leaves a mark.",
+    makeYourMark:"MAKE YOUR MARK", customize:"Choose what you want to own.",
+    livePreview:"LIVE PREVIEW", nextPrice:"NEXT PURCHASE PRICE",
+    ownButton:"OWN THE WORD", theRecord:"THE RECORD",
+    historyTitle:"History of ownership.", historySubtitle:"Every change leaves a mark.",
     emptyHistory:"No ownership changes yet.",
     emptyHistorySub:"The history of ONE WORD starts with you.",
     footerText:"A MOMENT IN THE HISTORY OF THE INTERNET.",
-    almostThere:"ALMOST THERE",
-    purchaseTitle:"Own your moment.",
+    almostThere:"ALMOST THERE", purchaseTitle:"Own your moment.",
     purchaseDescription:"You are about to become the next owner of this category.",
     paymentUnavailable:"Online payments are not connected yet. Your selection will not be charged and ownership will not change.",
-    understood:"UNDERSTOOD",
-    word:"WORD",
-    wordColor:"WORD COLOR",
-    background:"BACKGROUND",
-    wordFont:"WORD FONT",
-    siteFont:"SITE FONT",
-    owner:"NO OWNER",
-    editWord:"YOUR WORD",
-    editWordPlaceholder:"ENTER ONE WORD",
-    chooseColor:"CHOOSE COLOR",
-    chooseBackground:"BACKGROUND COLOR",
-    chooseFont:"CHOOSE FONT",
-    preview:"PREVIEW",
+    understood:"UNDERSTOOD", word:"WORD", wordColor:"WORD COLOR",
+    background:"BACKGROUND", wordFont:"WORD FONT", siteFont:"SITE FONT",
+    owner:"NO OWNER", editWord:"YOUR WORD", editWordPlaceholder:"ENTER ONE WORD",
+    chooseColor:"CHOOSE COLOR", chooseBackground:"BACKGROUND COLOR",
+    chooseFont:"CHOOSE FONT", preview:"PREVIEW",
     invalidWord:"Enter one word using letters, hyphens or apostrophes. Maximum 30 characters.",
     wordDescription:"The word displayed at the center of the website.",
     wordColorDescription:"The color of the central word.",
@@ -765,48 +762,31 @@ const translations = {
     wordFontDescription:"The font used for the central word.",
     siteFontDescription:"The font used throughout the interface.",
     toastUnavailable:"Payments are not available yet.",
-    newValue:"New value",
-    previousValue:"Previous value",
-    category:"Category",
-    date:"Date",
-    number:"Operation"
+    newValue:"New value", previousValue:"Previous value",
+    category:"Category", date:"Date", number:"Operation",
+    buyer:"Owner"
   },
 
   ru: {
-    historyNav:"ИСТОРИЯ",
-    topline:"ОДИН ВЛАДЕЛЕЦ ЗА РАЗ",
-    moment:"СЛОВО МОМЕНТА",
-    initialOwner:"МОМЕНТ, КОТОРЫЙ ЖДЁТ СВОЕГО ВЛАДЕЛЬЦА",
-    ownership:"ВЛАДЕНИЕ",
-    fiveElements:"Пять способов стать частью момента.",
+    historyNav:"ИСТОРИЯ", topline:"ОДИН ВЛАДЕЛЕЦ ЗА РАЗ",
+    moment:"СЛОВО МОМЕНТА", initialOwner:"МОМЕНТ, КОТОРЫЙ ЖДЁТ СВОЕГО ВЛАДЕЛЬЦА",
+    ownership:"ВЛАДЕНИЕ", fiveElements:"Пять способов стать частью момента.",
     independent:"У каждой категории свой владелец и своя цена.",
-    makeYourMark:"ОСТАВЬ СВОЙ СЛЕД",
-    customize:"Выбери, чем хочешь владеть.",
-    livePreview:"ПРЕДПРОСМОТР",
-    nextPrice:"ЦЕНА СЛЕДУЮЩЕЙ ПОКУПКИ",
-    ownButton:"СТАТЬ ВЛАДЕЛЬЦЕМ",
-    theRecord:"ЛЕТОПИСЬ",
-    historyTitle:"История владения.",
-    historySubtitle:"Каждое изменение оставляет след.",
+    makeYourMark:"ОСТАВЬ СВОЙ СЛЕД", customize:"Выбери, чем хочешь владеть.",
+    livePreview:"ПРЕДПРОСМОТР", nextPrice:"ЦЕНА СЛЕДУЮЩЕЙ ПОКУПКИ",
+    ownButton:"СТАТЬ ВЛАДЕЛЬЦЕМ", theRecord:"ЛЕТОПИСЬ",
+    historyTitle:"История владения.", historySubtitle:"Каждое изменение оставляет след.",
     emptyHistory:"Пока нет изменений владения.",
     emptyHistorySub:"История ONE WORD начинается с тебя.",
     footerText:"МОМЕНТ В ИСТОРИИ ИНТЕРНЕТА.",
-    almostThere:"ЕЩЁ НЕМНОГО",
-    purchaseTitle:"Стань владельцем момента.",
+    almostThere:"ЕЩЁ НЕМНОГО", purchaseTitle:"Стань владельцем момента.",
     purchaseDescription:"Ты собираешься стать следующим владельцем этой категории.",
     paymentUnavailable:"Онлайн-оплата пока не подключена. Деньги не будут списаны, а владелец и цена не изменятся.",
-    understood:"ПОНЯТНО",
-    word:"СЛОВО",
-    wordColor:"ЦВЕТ СЛОВА",
-    background:"ФОН",
-    wordFont:"ШРИФТ СЛОВА",
-    siteFont:"ШРИФТ САЙТА",
-    owner:"НЕТ ВЛАДЕЛЬЦА",
-    editWord:"ТВОЁ СЛОВО",
-    editWordPlaceholder:"ВВЕДИ ОДНО СЛОВО",
-    chooseColor:"ВЫБЕРИ ЦВЕТ",
-    chooseBackground:"ЦВЕТ ФОНА",
-    chooseFont:"ВЫБЕРИ ШРИФТ",
+    understood:"ПОНЯТНО", word:"СЛОВО", wordColor:"ЦВЕТ СЛОВА",
+    background:"ФОН", wordFont:"ШРИФТ СЛОВА", siteFont:"ШРИФТ САЙТА",
+    owner:"НЕТ ВЛАДЕЛЬЦА", editWord:"ТВОЁ СЛОВО",
+    editWordPlaceholder:"ВВЕДИ ОДНО СЛОВО", chooseColor:"ВЫБЕРИ ЦВЕТ",
+    chooseBackground:"ЦВЕТ ФОНА", chooseFont:"ВЫБЕРИ ШРИФТ",
     preview:"ПРЕДПРОСМОТР",
     invalidWord:"Введи одно слово: только буквы, дефисы или апострофы. Максимум 30 символов.",
     wordDescription:"Слово, отображаемое в центре сайта.",
@@ -815,48 +795,31 @@ const translations = {
     wordFontDescription:"Шрифт центрального слова.",
     siteFontDescription:"Шрифт всего интерфейса.",
     toastUnavailable:"Оплата пока недоступна.",
-    newValue:"Новое значение",
-    previousValue:"Предыдущее значение",
-    category:"Категория",
-    date:"Дата",
-    number:"Операция"
+    newValue:"Новое значение", previousValue:"Предыдущее значение",
+    category:"Категория", date:"Дата", number:"Операция",
+    buyer:"Владелец"
   },
 
   uk: {
-    historyNav:"ІСТОРІЯ",
-    topline:"ОДИН ВЛАСНИК ЗА РАЗ",
-    moment:"СЛОВО МОМЕНТУ",
-    initialOwner:"МОМЕНТ, ЩО ЧЕКАЄ НА СВОГО ВЛАСНИКА",
-    ownership:"ВОЛОДІННЯ",
-    fiveElements:"П'ять способів стати частиною моменту.",
+    historyNav:"ІСТОРІЯ", topline:"ОДИН ВЛАСНИК ЗА РАЗ",
+    moment:"СЛОВО МОМЕНТУ", initialOwner:"МОМЕНТ, ЩО ЧЕКАЄ НА СВОГО ВЛАСНИКА",
+    ownership:"ВОЛОДІННЯ", fiveElements:"П'ять способів стати частиною моменту.",
     independent:"Кожна категорія має власного власника та ціну.",
-    makeYourMark:"ЗАЛИШ СВІЙ СЛІД",
-    customize:"Обери, чим хочеш володіти.",
-    livePreview:"ПОПЕРЕДНІЙ ПЕРЕГЛЯД",
-    nextPrice:"ЦІНА НАСТУПНОЇ ПОКУПКИ",
-    ownButton:"СТАТИ ВЛАСНИКОМ",
-    theRecord:"ЛІТОПИС",
-    historyTitle:"Історія володіння.",
-    historySubtitle:"Кожна зміна залишає слід.",
+    makeYourMark:"ЗАЛИШ СВІЙ СЛІД", customize:"Обери, чим хочеш володіти.",
+    livePreview:"ПОПЕРЕДНІЙ ПЕРЕГЛЯД", nextPrice:"ЦІНА НАСТУПНОЇ ПОКУПКИ",
+    ownButton:"СТАТИ ВЛАСНИКОМ", theRecord:"ЛІТОПИС",
+    historyTitle:"Історія володіння.", historySubtitle:"Кожна зміна залишає слід.",
     emptyHistory:"Поки немає змін володіння.",
     emptyHistorySub:"Історія ONE WORD починається з тебе.",
     footerText:"МОМЕНТ В ІСТОРІЇ ІНТЕРНЕТУ.",
-    almostThere:"ЩЕ ТРОХИ",
-    purchaseTitle:"Стань власником моменту.",
+    almostThere:"ЩЕ ТРОХИ", purchaseTitle:"Стань власником моменту.",
     purchaseDescription:"Ти збираєшся стати наступним власником цієї категорії.",
     paymentUnavailable:"Онлайн-оплату ще не підключено. Кошти не будуть списані, а власник і ціна не зміняться.",
-    understood:"ЗРОЗУМІЛО",
-    word:"СЛОВО",
-    wordColor:"КОЛІР СЛОВА",
-    background:"ТЛО",
-    wordFont:"ШРИФТ СЛОВА",
-    siteFont:"ШРИФТ САЙТУ",
-    owner:"НЕМАЄ ВЛАСНИКА",
-    editWord:"ТВОЄ СЛОВО",
-    editWordPlaceholder:"ВВЕДИ ОДНЕ СЛОВО",
-    chooseColor:"ОБЕРИ КОЛІР",
-    chooseBackground:"КОЛІР ТЛА",
-    chooseFont:"ОБЕРИ ШРИФТ",
+    understood:"ЗРОЗУМІЛО", word:"СЛОВО", wordColor:"КОЛІР СЛОВА",
+    background:"ТЛО", wordFont:"ШРИФТ СЛОВА", siteFont:"ШРИФТ САЙТУ",
+    owner:"НЕМАЄ ВЛАСНИКА", editWord:"ТВОЄ СЛОВО",
+    editWordPlaceholder:"ВВЕДИ ОДНЕ СЛОВО", chooseColor:"ОБЕРИ КОЛІР",
+    chooseBackground:"КОЛІР ТЛА", chooseFont:"ОБЕРИ ШРИФТ",
     preview:"ПОПЕРЕДНІЙ ПЕРЕГЛЯД",
     invalidWord:"Введи одне слово: лише літери, дефіси або апострофи. Максимум 30 символів.",
     wordDescription:"Слово, яке відображається в центрі сайту.",
@@ -865,49 +828,32 @@ const translations = {
     wordFontDescription:"Шрифт центрального слова.",
     siteFontDescription:"Шрифт усього інтерфейсу.",
     toastUnavailable:"Оплата поки недоступна.",
-    newValue:"Нове значення",
-    previousValue:"Попереднє значення",
-    category:"Категорія",
-    date:"Дата",
-    number:"Операція"
+    newValue:"Нове значення", previousValue:"Попереднє значення",
+    category:"Категорія", date:"Дата", number:"Операція",
+    buyer:"Власник"
   },
 
   de: {
-    historyNav:"VERLAUF",
-    topline:"EIN EIGENTÜMER ZUR ZEIT",
-    moment:"DAS WORT DES MOMENTS",
-    initialOwner:"EIN MOMENT, DER AUF SEINEN BESITZER WARTET",
-    ownership:"EIGENTUM",
-    fiveElements:"Fünf Wege, einen Moment zu besitzen.",
+    historyNav:"VERLAUF", topline:"EIN EIGENTÜMER ZUR ZEIT",
+    moment:"DAS WORT DES MOMENTS", initialOwner:"EIN MOMENT, DER AUF SEINEN BESITZER WARTET",
+    ownership:"EIGENTUM", fiveElements:"Fünf Wege, einen Moment zu besitzen.",
     independent:"Jede Kategorie hat ihren eigenen Besitzer und Preis.",
-    makeYourMark:"HINTERLASSE DEINE SPUR",
-    customize:"Wähle, was du besitzen möchtest.",
-    livePreview:"LIVE-VORSCHAU",
-    nextPrice:"PREIS DES NÄCHSTEN KAUFS",
-    ownButton:"WORT BESITZEN",
-    theRecord:"DAS ARCHIV",
-    historyTitle:"Eigentumsgeschichte.",
-    historySubtitle:"Jede Änderung hinterlässt eine Spur.",
+    makeYourMark:"HINTERLASSE DEINE SPUR", customize:"Wähle, was du besitzen möchtest.",
+    livePreview:"LIVE-VORSCHAU", nextPrice:"PREIS DES NÄCHSTEN KAUFS",
+    ownButton:"WORT BESITZEN", theRecord:"DAS ARCHIV",
+    historyTitle:"Eigentumsgeschichte.", historySubtitle:"Jede Änderung hinterlässt eine Spur.",
     emptyHistory:"Noch keine Eigentumsänderungen.",
     emptyHistorySub:"Die Geschichte von ONE WORD beginnt mit dir.",
     footerText:"EIN MOMENT IN DER GESCHICHTE DES INTERNETS.",
-    almostThere:"FAST GESCHAFFT",
-    purchaseTitle:"Besitze deinen Moment.",
+    almostThere:"FAST GESCHAFFT", purchaseTitle:"Besitze deinen Moment.",
     purchaseDescription:"Du wirst der nächste Besitzer dieser Kategorie.",
     paymentUnavailable:"Online-Zahlungen sind noch nicht verfügbar. Es wird nichts abgebucht und das Eigentum ändert sich nicht.",
-    understood:"VERSTANDEN",
-    word:"WORT",
-    wordColor:"WORTFARBE",
-    background:"HINTERGRUND",
-    wordFont:"WORTSCHRIFT",
-    siteFont:"WEBSITE-SCHRIFT",
-    owner:"KEIN BESITZER",
-    editWord:"DEIN WORT",
-    editWordPlaceholder:"EIN WORT EINGEBEN",
-    chooseColor:"FARBE WÄHLEN",
-    chooseBackground:"HINTERGRUNDFARBE",
-    chooseFont:"SCHRIFT WÄHLEN",
-    preview:"VORSCHAU",
+    understood:"VERSTANDEN", word:"WORT", wordColor:"WORTFARBE",
+    background:"HINTERGRUND", wordFont:"WORTSCHRIFT",
+    siteFont:"WEBSITE-SCHRIFT", owner:"KEIN BESITZER",
+    editWord:"DEIN WORT", editWordPlaceholder:"EIN WORT EINGEBEN",
+    chooseColor:"FARBE WÄHLEN", chooseBackground:"HINTERGRUNDFARBE",
+    chooseFont:"SCHRIFT WÄHLEN", preview:"VORSCHAU",
     invalidWord:"Gib ein Wort mit Buchstaben, Bindestrichen oder Apostrophen ein. Maximal 30 Zeichen.",
     wordDescription:"Das Wort in der Mitte der Website.",
     wordColorDescription:"Die Farbe des zentralen Wortes.",
@@ -915,49 +861,32 @@ const translations = {
     wordFontDescription:"Die Schrift des zentralen Wortes.",
     siteFontDescription:"Die Schrift der gesamten Benutzeroberfläche.",
     toastUnavailable:"Zahlungen sind noch nicht verfügbar.",
-    newValue:"Neuer Wert",
-    previousValue:"Vorheriger Wert",
-    category:"Kategorie",
-    date:"Datum",
-    number:"Vorgang"
+    newValue:"Neuer Wert", previousValue:"Vorheriger Wert",
+    category:"Kategorie", date:"Datum", number:"Vorgang",
+    buyer:"Besitzer"
   },
 
   fr: {
-    historyNav:"HISTORIQUE",
-    topline:"UN SEUL PROPRIÉTAIRE À LA FOIS",
-    moment:"LE MOT DU MOMENT",
-    initialOwner:"UN MOMENT QUI ATTEND SON PROPRIÉTAIRE",
-    ownership:"PROPRIÉTÉ",
-    fiveElements:"Cinq façons de posséder un moment.",
+    historyNav:"HISTORIQUE", topline:"UN SEUL PROPRIÉTAIRE À LA FOIS",
+    moment:"LE MOT DU MOMENT", initialOwner:"UN MOMENT QUI ATTEND SON PROPRIÉTAIRE",
+    ownership:"PROPRIÉTÉ", fiveElements:"Cinq façons de posséder un moment.",
     independent:"Chaque catégorie possède son propre propriétaire et son prix.",
-    makeYourMark:"LAISSE TA TRACE",
-    customize:"Choisis ce que tu souhaites posséder.",
-    livePreview:"APERÇU EN DIRECT",
-    nextPrice:"PRIX DU PROCHAIN ACHAT",
-    ownButton:"POSSÉDER LE MOT",
-    theRecord:"LES ARCHIVES",
-    historyTitle:"Historique de propriété.",
-    historySubtitle:"Chaque changement laisse une trace.",
+    makeYourMark:"LAISSE TA TRACE", customize:"Choisis ce que tu souhaites posséder.",
+    livePreview:"APERÇU EN DIRECT", nextPrice:"PRIX DU PROCHAIN ACHAT",
+    ownButton:"POSSÉDER LE MOT", theRecord:"LES ARCHIVES",
+    historyTitle:"Historique de propriété.", historySubtitle:"Chaque changement laisse une trace.",
     emptyHistory:"Aucun changement de propriété pour le moment.",
     emptyHistorySub:"L'histoire de ONE WORD commence avec toi.",
     footerText:"UN MOMENT DANS L'HISTOIRE D'INTERNET.",
-    almostThere:"PRESQUE",
-    purchaseTitle:"Possède ton moment.",
+    almostThere:"PRESQUE", purchaseTitle:"Possède ton moment.",
     purchaseDescription:"Tu es sur le point de devenir le prochain propriétaire de cette catégorie.",
     paymentUnavailable:"Les paiements en ligne ne sont pas encore disponibles. Aucun montant ne sera débité et la propriété ne changera pas.",
-    understood:"COMPRIS",
-    word:"MOT",
-    wordColor:"COULEUR DU MOT",
-    background:"ARRIÈRE-PLAN",
-    wordFont:"POLICE DU MOT",
-    siteFont:"POLICE DU SITE",
-    owner:"AUCUN PROPRIÉTAIRE",
-    editWord:"TON MOT",
-    editWordPlaceholder:"ENTRE UN MOT",
-    chooseColor:"CHOISIR LA COULEUR",
-    chooseBackground:"COULEUR DE FOND",
-    chooseFont:"CHOISIR LA POLICE",
-    preview:"APERÇU",
+    understood:"COMPRIS", word:"MOT", wordColor:"COULEUR DU MOT",
+    background:"ARRIÈRE-PLAN", wordFont:"POLICE DU MOT",
+    siteFont:"POLICE DU SITE", owner:"AUCUN PROPRIÉTAIRE",
+    editWord:"TON MOT", editWordPlaceholder:"ENTRE UN MOT",
+    chooseColor:"CHOISIR LA COULEUR", chooseBackground:"COULEUR DE FOND",
+    chooseFont:"CHOISIR LA POLICE", preview:"APERÇU",
     invalidWord:"Entre un seul mot avec des lettres, tirets ou apostrophes. 30 caractères maximum.",
     wordDescription:"Le mot affiché au centre du site.",
     wordColorDescription:"La couleur du mot central.",
@@ -965,48 +894,32 @@ const translations = {
     wordFontDescription:"La police du mot central.",
     siteFontDescription:"La police de toute l'interface.",
     toastUnavailable:"Les paiements ne sont pas encore disponibles.",
-    newValue:"Nouvelle valeur",
-    previousValue:"Valeur précédente",
-    category:"Catégorie",
-    date:"Date",
-    number:"Opération"
+    newValue:"Nouvelle valeur", previousValue:"Valeur précédente",
+    category:"Catégorie", date:"Date", number:"Opération",
+    buyer:"Propriétaire"
   },
 
   es: {
-    historyNav:"HISTORIAL",
-    topline:"UN PROPIETARIO A LA VEZ",
-    moment:"LA PALABRA DEL MOMENTO",
-    initialOwner:"UN MOMENTO QUE ESPERA A SU PROPIETARIO",
-    ownership:"PROPIEDAD",
-    fiveElements:"Cinco formas de poseer un momento.",
+    historyNav:"HISTORIAL", topline:"UN PROPIETARIO A LA VEZ",
+    moment:"LA PALABRA DEL MOMENTO", initialOwner:"UN MOMENTO QUE ESPERA A SU PROPIETARIO",
+    ownership:"PROPIEDAD", fiveElements:"Cinco formas de poseer un momento.",
     independent:"Cada categoría tiene su propio propietario y precio.",
-    makeYourMark:"DEJA TU HUELLA",
-    customize:"Elige lo que quieres poseer.",
-    livePreview:"VISTA PREVIA",
-    nextPrice:"PRECIO DE LA PRÓXIMA COMPRA",
-    ownButton:"POSEER LA PALABRA",
-    theRecord:"EL REGISTRO",
-    historyTitle:"Historial de propiedad.",
-    historySubtitle:"Cada cambio deja una huella.",
+    makeYourMark:"DEJA TU HUELLA", customize:"Elige lo que quieres poseer.",
+    livePreview:"VISTA PREVIA", nextPrice:"PRECIO DE LA PRÓXIMA COMPRA",
+    ownButton:"POSEER LA PALABRA", theRecord:"EL REGISTRO",
+    historyTitle:"Historial de propiedad.", historySubtitle:"Cada cambio deja una huella.",
     emptyHistory:"Todavía no hay cambios de propiedad.",
     emptyHistorySub:"La historia de ONE WORD comienza contigo.",
     footerText:"UN MOMENTO EN LA HISTORIA DE INTERNET.",
-    almostThere:"CASI LISTO",
-    purchaseTitle:"Sé dueño de tu momento.",
+    almostThere:"CASI LISTO", purchaseTitle:"Sé dueño de tu momento.",
     purchaseDescription:"Estás a punto de convertirte en el próximo propietario de esta categoría.",
     paymentUnavailable:"Los pagos en línea aún no están disponibles. No se realizará ningún cargo y la propiedad no cambiará.",
-    understood:"ENTENDIDO",
-    word:"PALABRA",
-    wordColor:"COLOR DE LA PALABRA",
-    background:"FONDO",
-    wordFont:"TIPOGRAFÍA DE LA PALABRA",
-    siteFont:"TIPOGRAFÍA DEL SITIO",
-    owner:"SIN PROPIETARIO",
-    editWord:"TU PALABRA",
-    editWordPlaceholder:"INTRODUCE UNA PALABRA",
-    chooseColor:"ELIGE UN COLOR",
-    chooseBackground:"COLOR DE FONDO",
-    chooseFont:"ELIGE UNA TIPOGRAFÍA",
+    understood:"ENTENDIDO", word:"PALABRA",
+    wordColor:"COLOR DE LA PALABRA", background:"FONDO",
+    wordFont:"TIPOGRAFÍA DE LA PALABRA", siteFont:"TIPOGRAFÍA DEL SITIO",
+    owner:"SIN PROPIETARIO", editWord:"TU PALABRA",
+    editWordPlaceholder:"INTRODUCE UNA PALABRA", chooseColor:"ELIGE UN COLOR",
+    chooseBackground:"COLOR DE FONDO", chooseFont:"ELIGE UNA TIPOGRAFÍA",
     preview:"VISTA PREVIA",
     invalidWord:"Introduce una palabra con letras, guiones o apóstrofos. Máximo 30 caracteres.",
     wordDescription:"La palabra que aparece en el centro del sitio.",
@@ -1015,49 +928,32 @@ const translations = {
     wordFontDescription:"La tipografía de la palabra central.",
     siteFontDescription:"La tipografía de toda la interfaz.",
     toastUnavailable:"Los pagos todavía no están disponibles.",
-    newValue:"Nuevo valor",
-    previousValue:"Valor anterior",
-    category:"Categoría",
-    date:"Fecha",
-    number:"Operación"
+    newValue:"Nuevo valor", previousValue:"Valor anterior",
+    category:"Categoría", date:"Fecha", number:"Operación",
+    buyer:"Propietario"
   },
 
   pt: {
-    historyNav:"HISTÓRICO",
-    topline:"UM DONO DE CADA VEZ",
-    moment:"A PALAVRA DO MOMENTO",
-    initialOwner:"UM MOMENTO À ESPERA DO SEU DONO",
-    ownership:"PROPRIEDADE",
-    fiveElements:"Cinco maneiras de possuir um momento.",
+    historyNav:"HISTÓRICO", topline:"UM DONO DE CADA VEZ",
+    moment:"A PALAVRA DO MOMENTO", initialOwner:"UM MOMENTO À ESPERA DO SEU DONO",
+    ownership:"PROPRIEDADE", fiveElements:"Cinco maneiras de possuir um momento.",
     independent:"Cada categoria tem seu próprio dono e preço.",
-    makeYourMark:"DEIXE SUA MARCA",
-    customize:"Escolha o que deseja possuir.",
-    livePreview:"PRÉ-VISUALIZAÇÃO",
-    nextPrice:"PREÇO DA PRÓXIMA COMPRA",
-    ownButton:"SEJA DONO DA PALAVRA",
-    theRecord:"O REGISTRO",
-    historyTitle:"Histórico de propriedade.",
-    historySubtitle:"Cada mudança deixa uma marca.",
+    makeYourMark:"DEIXE SUA MARCA", customize:"Escolha o que deseja possuir.",
+    livePreview:"PRÉ-VISUALIZAÇÃO", nextPrice:"PREÇO DA PRÓXIMA COMPRA",
+    ownButton:"SEJA DONO DA PALAVRA", theRecord:"O REGISTRO",
+    historyTitle:"Histórico de propriedade.", historySubtitle:"Cada mudança deixa uma marca.",
     emptyHistory:"Ainda não há alterações de propriedade.",
     emptyHistorySub:"A história da ONE WORD começa com você.",
     footerText:"UM MOMENTO NA HISTÓRIA DA INTERNET.",
-    almostThere:"QUASE LÁ",
-    purchaseTitle:"Seja dono do seu momento.",
+    almostThere:"QUASE LÁ", purchaseTitle:"Seja dono do seu momento.",
     purchaseDescription:"Você está prestes a se tornar o próximo dono desta categoria.",
     paymentUnavailable:"Os pagamentos online ainda não estão disponíveis. Nenhuma cobrança será feita e a propriedade não será alterada.",
-    understood:"ENTENDI",
-    word:"PALAVRA",
-    wordColor:"COR DA PALAVRA",
-    background:"FUNDO",
-    wordFont:"FONTE DA PALAVRA",
-    siteFont:"FONTE DO SITE",
-    owner:"SEM PROPRIETÁRIO",
-    editWord:"SUA PALAVRA",
-    editWordPlaceholder:"DIGITE UMA PALAVRA",
-    chooseColor:"ESCOLHA A COR",
-    chooseBackground:"COR DO FUNDO",
-    chooseFont:"ESCOLHA A FONTE",
-    preview:"PRÉ-VISUALIZAÇÃO",
+    understood:"ENTENDI", word:"PALAVRA", wordColor:"COR DA PALAVRA",
+    background:"FUNDO", wordFont:"FONTE DA PALAVRA",
+    siteFont:"FONTE DO SITE", owner:"SEM PROPRIETÁRIO",
+    editWord:"SUA PALAVRA", editWordPlaceholder:"DIGITE UMA PALAVRA",
+    chooseColor:"ESCOLHA A COR", chooseBackground:"COR DO FUNDO",
+    chooseFont:"ESCOLHA A FONTE", preview:"PRÉ-VISUALIZAÇÃO",
     invalidWord:"Digite uma palavra com letras, hífens ou apóstrofos. Máximo de 30 caracteres.",
     wordDescription:"A palavra exibida no centro do site.",
     wordColorDescription:"A cor da palavra central.",
@@ -1065,13 +961,31 @@ const translations = {
     wordFontDescription:"A fonte da palavra central.",
     siteFontDescription:"A fonte de toda a interface.",
     toastUnavailable:"Os pagamentos ainda não estão disponíveis.",
-    newValue:"Novo valor",
-    previousValue:"Valor anterior",
-    category:"Categoria",
-    date:"Data",
-    number:"Operação"
+    newValue:"Novo valor", previousValue:"Valor anterior",
+    category:"Categoria", date:"Data", number:"Operação",
+    buyer:"Proprietário"
   }
 };
+
+
+// ==========================================
+// SUPABASE CONFIGURATION
+// ==========================================
+
+const SUPABASE_URL = "https://ghfzydzlgzkqauowmjsm.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_9dUxiFdaVrqnwKoE7mUgUg_GLGpsbiL";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+
+// ==========================================
+// SITE DATA
+// ==========================================
 
 const categories = [
   {id:"word", key:"word", value:"SILENCE"},
@@ -1081,14 +995,20 @@ const categories = [
   {id:"siteFont", key:"siteFont", value:"Inter"}
 ];
 
-// Каждая категория имеет собственную цену.
-// Цена изменяется только после подтверждения оплаты сервером.
 const prices = {
   word:0.01,
   wordColor:0.01,
   background:0.01,
   wordFont:0.01,
   siteFont:0.01
+};
+
+const priceCurrencies = {
+  word:"USD",
+  wordColor:"USD",
+  background:"USD",
+  wordFont:"USD",
+  siteFont:"USD"
 };
 
 const owners = {
@@ -1099,10 +1019,27 @@ const owners = {
   siteFont:null
 };
 
+const DB_CATEGORY_MAP = {
+  word:"word",
+  word_color:"wordColor",
+  background_color:"background",
+  word_font:"wordFont",
+  site_font:"siteFont"
+};
+
+const FRONTEND_CATEGORY_MAP = {
+  word:"word",
+  wordColor:"word_color",
+  background:"background_color",
+  wordFont:"word_font",
+  siteFont:"site_font"
+};
+
 let selectedCategory = "word";
 let pendingPurchase = null;
+let currentLanguage = "en";
 
-const fontOptions = [
+let fontOptions = [
   "Space Grotesk",
   "Inter",
   "Playfair Display",
@@ -1110,16 +1047,49 @@ const fontOptions = [
   "Roboto Mono"
 ];
 
+let databaseFonts = [];
+let databaseColors = [];
+let historyEntries = [];
+let supabaseConnected = false;
+
+
+// ==========================================
+// HELPERS
+// ==========================================
+
 const $ = id => document.getElementById(id);
 
 function t(key) {
-  return translations[currentLanguage][key] || translations.en[key] || key;
+  return translations[currentLanguage]?.[key] ||
+         translations.en[key] ||
+         key;
 }
 
-let currentLanguage = "en";
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
 
-function formatPrice(value) {
-  return "$" + value.toFixed(2);
+function formatPrice(value, currency = "USD") {
+  const amount = Number(value);
+
+  if (!Number.isFinite(amount)) return "$0.00";
+
+  try {
+    return new Intl.NumberFormat(currentLanguage, {
+      style:"currency",
+      currency:currency || "USD",
+      minimumFractionDigits:2,
+      maximumFractionDigits:2
+    }).format(amount);
+  } catch(error) {
+    return "$" + amount.toFixed(2);
+  }
 }
 
 function getCategoryName(id) {
@@ -1127,14 +1097,52 @@ function getCategoryName(id) {
 }
 
 function getCategoryValue(id) {
-  return categories.find(c => c.id === id).value;
+  return categories.find(category => category.id === id)?.value ?? "";
 }
+
+function getCategoryDescription(id) {
+  const descriptions = {
+    word:"wordDescription",
+    wordColor:"wordColorDescription",
+    background:"backgroundDescription",
+    wordFont:"wordFontDescription",
+    siteFont:"siteFontDescription"
+  };
+
+  return t(descriptions[id]);
+}
+
+function isValidHex(value) {
+  return /^#[0-9A-Fa-f]{6}$/.test(String(value));
+}
+
+function getFontValue(value, fallback) {
+  if (!value || value === "default") return fallback;
+
+  const found = databaseFonts.find(font =>
+    font.name === value || font.font_family === value
+  );
+
+  return found ? found.font_family : value;
+}
+
+function getFontFamilyCSS(font) {
+  const safeFont = String(font || "").replace(/[^a-zA-Z0-9 \-_]/g, "");
+
+  return "'" + safeFont + "', sans-serif";
+}
+
+
+// ==========================================
+// LANGUAGE
+// ==========================================
 
 function applyTranslations() {
   document.documentElement.lang = currentLanguage;
 
   document.querySelectorAll("[data-i18n]").forEach(element => {
     const key = element.dataset.i18n;
+
     if (translations[currentLanguage][key]) {
       element.textContent = t(key);
     }
@@ -1154,10 +1162,229 @@ function setLanguage(language) {
 
   try {
     localStorage.setItem("oneword-language", language);
-  } catch(e) {}
+  } catch(error) {}
 
   applyTranslations();
 }
+
+try {
+  const savedLanguage = localStorage.getItem("oneword-language");
+
+  if (savedLanguage && translations[savedLanguage]) {
+    currentLanguage = savedLanguage;
+  }
+} catch(error) {}
+
+
+// ==========================================
+// SUPABASE: LOAD SITE STATE
+// ==========================================
+
+async function loadSiteState() {
+  const {data, error} = await supabaseClient
+    .from("site_state")
+    .select("*")
+    .eq("id", true)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) throw new Error("Site state was not found.");
+
+  const word = categories.find(item => item.id === "word");
+  const wordColor = categories.find(item => item.id === "wordColor");
+  const background = categories.find(item => item.id === "background");
+  const wordFont = categories.find(item => item.id === "wordFont");
+  const siteFont = categories.find(item => item.id === "siteFont");
+
+  if (word && data.current_word) {
+    word.value = data.current_word;
+  }
+
+  if (wordColor && isValidHex(data.word_color)) {
+    wordColor.value = data.word_color;
+  }
+
+  if (background && isValidHex(data.background_color)) {
+    background.value = data.background_color;
+  }
+
+  if (wordFont) {
+    wordFont.value = getFontValue(
+      data.word_font,
+      "Space Grotesk"
+    );
+  }
+
+  if (siteFont) {
+    siteFont.value = getFontValue(
+      data.site_font,
+      "Inter"
+    );
+  }
+
+  owners.word = data.owner_name || null;
+
+  return data;
+}
+
+
+// ==========================================
+// SUPABASE: LOAD PRICES
+// ==========================================
+
+async function loadPricing() {
+  const {data, error} = await supabaseClient
+    .from("pricing_catalog")
+    .select("item_type, price, currency")
+    .eq("is_active", true);
+
+  if (error) throw error;
+
+  (data || []).forEach(item => {
+    const frontendId = DB_CATEGORY_MAP[item.item_type];
+
+    if (!frontendId) return;
+
+    const price = Number(item.price);
+
+    if (Number.isFinite(price) && price >= 0) {
+      prices[frontendId] = price;
+      priceCurrencies[frontendId] = item.currency || "USD";
+    }
+  });
+}
+
+
+// ==========================================
+// SUPABASE: LOAD FONTS
+// ==========================================
+
+async function loadFonts() {
+  const {data, error} = await supabaseClient
+    .from("font_catalog")
+    .select("name, font_family, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", {ascending:true});
+
+  if (error) throw error;
+
+  databaseFonts = data || [];
+
+  if (databaseFonts.length > 0) {
+    const loadedFonts = databaseFonts
+      .map(font => font.font_family)
+      .filter(Boolean);
+
+    if (loadedFonts.length > 0) {
+      fontOptions = [...new Set(loadedFonts)];
+    }
+  }
+}
+
+
+// ==========================================
+// SUPABASE: LOAD COLORS
+// ==========================================
+
+async function loadColors() {
+  const {data, error} = await supabaseClient
+    .from("color_catalog")
+    .select("name, hex_code, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", {ascending:true});
+
+  if (error) throw error;
+
+  databaseColors = (data || []).filter(color =>
+    isValidHex(color.hex_code)
+  );
+}
+
+
+// ==========================================
+// SUPABASE: LOAD HISTORY
+// ==========================================
+
+async function loadHistory() {
+  const {data, error} = await supabaseClient
+    .from("site_changes")
+    .select(`
+      id,
+      buyer_name,
+      item_type,
+      item_value,
+      price_paid,
+      currency,
+      created_at
+    `)
+    .order("created_at", {ascending:false})
+    .limit(100);
+
+  if (error) throw error;
+
+  historyEntries = data || [];
+
+  const latestOwners = {};
+
+  historyEntries.forEach(entry => {
+    const category = DB_CATEGORY_MAP[entry.item_type];
+
+    if (category && !latestOwners[category]) {
+      latestOwners[category] = entry.buyer_name;
+    }
+  });
+
+  Object.entries(latestOwners).forEach(([category, buyer]) => {
+    if (category !== "word") {
+      owners[category] = buyer;
+    }
+  });
+
+  // If site_state has no owner_name, use the latest word purchase.
+  if (!owners.word && latestOwners.word) {
+    owners.word = latestOwners.word;
+  }
+}
+
+
+// ==========================================
+// SUPABASE: LOAD EVERYTHING
+// ==========================================
+
+async function loadOneWordData() {
+  try {
+    await Promise.all([
+      loadSiteState(),
+      loadPricing(),
+      loadFonts(),
+      loadColors(),
+      loadHistory()
+    ]);
+
+    supabaseConnected = true;
+
+    applyPreview();
+    renderCategories();
+    renderEditor();
+    renderHistory();
+
+    console.log("ONE WORD: Supabase connected successfully.");
+
+    return true;
+
+  } catch(error) {
+    supabaseConnected = false;
+
+    console.error("ONE WORD: Supabase connection error:", error);
+
+    return false;
+  }
+}
+
+
+// ==========================================
+// RENDER CATEGORY CARDS
+// ==========================================
 
 function renderCategories() {
   const grid = $("categoryGrid");
@@ -1165,33 +1392,31 @@ function renderCategories() {
   grid.innerHTML = categories.map((category, index) => {
     let value = getCategoryValue(category.id);
 
-    if (category.id === "wordColor") {
-      value = value.toUpperCase();
+    if (category.id === "wordColor" || category.id === "background") {
+      value = String(value).toUpperCase();
     }
 
-    if (category.id === "background") {
-      value = value.toUpperCase();
-    }
-
-    if (category.id === "word") {
-      value = value;
-    }
-
-    if (category.id === "wordFont" || category.id === "siteFont") {
-      value = value;
-    }
+    const owner = owners[category.id] || t("owner");
 
     return `
       <div class="category-card ${selectedCategory === category.id ? "active" : ""}"
            data-category="${category.id}">
+
         <div class="category-top">
-          <span class="category-name">${getCategoryName(category.id)}</span>
+          <span class="category-name">${escapeHTML(getCategoryName(category.id))}</span>
           <span class="category-index">0${index + 1}</span>
         </div>
+
         <div class="category-value">${escapeHTML(value)}</div>
+
         <div class="category-bottom">
-          <span class="category-price">${formatPrice(prices[category.id])}</span>
-          <span class="category-owner">${owners[category.id] || t("owner")}</span>
+          <span class="category-price">
+            ${escapeHTML(formatPrice(prices[category.id], priceCurrencies[category.id]))}
+          </span>
+
+          <span class="category-owner">
+            ${escapeHTML(owner)}
+          </span>
         </div>
       </div>
     `;
@@ -1206,29 +1431,50 @@ function renderCategories() {
 }
 
 function selectCategory(id) {
+  if (!categories.some(category => category.id === id)) return;
+
   selectedCategory = id;
+
   renderCategories();
   renderEditor();
 }
 
+
+// ==========================================
+// RENDER EDITOR
+// ==========================================
+
 function renderEditor() {
-  const category = categories.find(c => c.id === selectedCategory);
+  const category = categories.find(item => item.id === selectedCategory);
+
+  if (!category) return;
+
   $("editorCategoryTitle").textContent = getCategoryName(selectedCategory);
-  $("editorPrice").textContent = formatPrice(prices[selectedCategory]);
+
+  $("editorPrice").textContent = formatPrice(
+    prices[selectedCategory],
+    priceCurrencies[selectedCategory]
+  );
 
   let fields = "";
 
   if (selectedCategory === "word") {
     fields = `
       <div class="field full-width">
-        <label>${t("editWord")}</label>
-        <input type="text" id="wordInput"
+        <label>${escapeHTML(t("editWord"))}</label>
+
+        <input
+          type="text"
+          id="wordInput"
           maxlength="30"
-          placeholder="${t("editWordPlaceholder")}"
-          value="${escapeHTML(category.value)}">
+          placeholder="${escapeHTML(t("editWordPlaceholder"))}"
+          value="${escapeHTML(category.value)}"
+        >
       </div>
+
       <div class="field full-width">
-        <label>${t("preview")}</label>
+        <label>${escapeHTML(t("preview"))}</label>
+
         <div class="editor-preview">
           <span id="wordPreview">${escapeHTML(category.value)}</span>
         </div>
@@ -1237,53 +1483,75 @@ function renderEditor() {
   }
 
   if (selectedCategory === "wordColor") {
+    const color = isValidHex(category.value) ? category.value : "#f0f1f4";
+
     fields = `
       <div class="field">
-        <label>${t("chooseColor")}</label>
-        <input type="color" id="colorInput" value="${category.value}">
+        <label>${escapeHTML(t("chooseColor"))}</label>
+        <input type="color" id="colorInput" value="${color}">
       </div>
+
       <div class="field">
-        <label>${t("preview")}</label>
+        <label>${escapeHTML(t("preview"))}</label>
+
         <div class="editor-preview" style="background:#08090c">
-          <span id="colorPreview" style="color:${category.value}">SILENCE</span>
+          <span id="colorPreview" style="color:${color}">
+            ${escapeHTML(getCategoryValue("word"))}
+          </span>
         </div>
       </div>
     `;
   }
 
   if (selectedCategory === "background") {
+    const color = isValidHex(category.value) ? category.value : "#08090c";
+
     fields = `
       <div class="field">
-        <label>${t("chooseBackground")}</label>
-        <input type="color" id="backgroundInput" value="${category.value}">
+        <label>${escapeHTML(t("chooseBackground"))}</label>
+        <input type="color" id="backgroundInput" value="${color}">
       </div>
+
       <div class="field">
-        <label>${t("preview")}</label>
+        <label>${escapeHTML(t("preview"))}</label>
+
         <div class="editor-preview" id="backgroundPreview"
-             style="background:${category.value}">
-          <span style="color:#f0f1f4">SILENCE</span>
+             style="background:${color}">
+          <span style="color:${escapeHTML(getCategoryValue("wordColor"))}">
+            ${escapeHTML(getCategoryValue("word"))}
+          </span>
         </div>
       </div>
     `;
   }
 
   if (selectedCategory === "wordFont" || selectedCategory === "siteFont") {
+    const options = [...new Set([
+      category.value,
+      ...fontOptions
+    ])].filter(Boolean);
+
     fields = `
       <div class="field full-width">
-        <label>${t("chooseFont")}</label>
+        <label>${escapeHTML(t("chooseFont"))}</label>
+
         <select id="fontInput">
-          ${fontOptions.map(font => `
-            <option value="${font}" ${font === category.value ? "selected" : ""}>
-              ${font}
+          ${options.map(font => `
+            <option value="${escapeHTML(font)}"
+              ${font === category.value ? "selected" : ""}>
+              ${escapeHTML(font)}
             </option>
           `).join("")}
         </select>
       </div>
+
       <div class="field full-width">
-        <label>${t("preview")}</label>
+        <label>${escapeHTML(t("preview"))}</label>
+
         <div class="editor-preview">
-          <span id="fontPreview" style="font-family:'${category.value}',sans-serif">
-            SILENCE
+          <span id="fontPreview"
+                style="font-family:${escapeHTML(getFontFamilyCSS(category.value))}">
+            ${escapeHTML(getCategoryValue("word"))}
           </span>
         </div>
       </div>
@@ -1313,22 +1581,17 @@ function renderEditor() {
 
   if (selectedCategory === "wordFont" || selectedCategory === "siteFont") {
     $("fontInput").addEventListener("change", event => {
-      $("fontPreview").style.fontFamily = `'${event.target.value}', sans-serif`;
+      $("fontPreview").style.fontFamily = getFontFamilyCSS(event.target.value);
     });
   }
 
   $("buyButton").textContent = t("ownButton");
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
+
+// ==========================================
+// GET SELECTED VALUE
+// ==========================================
 
 function getSelectedValue() {
   if (selectedCategory === "word") {
@@ -1361,8 +1624,14 @@ function getSelectedValue() {
   return null;
 }
 
+
+// ==========================================
+// PURCHASE MODAL
+// ==========================================
+
 function openPurchaseModal() {
   const value = getSelectedValue();
+
   if (value === null) return;
 
   pendingPurchase = {
@@ -1371,7 +1640,11 @@ function openPurchaseModal() {
     price:prices[selectedCategory]
   };
 
-  $("modalPrice").textContent = formatPrice(pendingPurchase.price);
+  $("modalPrice").textContent = formatPrice(
+    pendingPurchase.price,
+    priceCurrencies[selectedCategory]
+  );
+
   $("purchaseModal").classList.add("open");
 }
 
@@ -1380,44 +1653,131 @@ function closePurchaseModal() {
   pendingPurchase = null;
 }
 
+
+// ==========================================
+// TOAST
+// ==========================================
+
 function showToast(message) {
   const toast = $("toast");
+
   toast.textContent = message;
   toast.classList.add("show");
 
   clearTimeout(showToast.timeout);
+
   showToast.timeout = setTimeout(() => {
     toast.classList.remove("show");
   }, 3000);
 }
 
+
+// ==========================================
+// HISTORY
+// ==========================================
+
 function renderHistory() {
-  $("historyContent").innerHTML = `
-    <div class="history-empty">
-      <div class="history-mark">01 / ∞</div>
-      <div>${t("emptyHistory")}</div>
-      <div>${t("emptyHistorySub")}</div>
+  const container = $("historyContent");
+
+  if (!historyEntries || historyEntries.length === 0) {
+    container.innerHTML = `
+      <div class="history-empty">
+        <div class="history-mark">01 / ∞</div>
+        <div>${escapeHTML(t("emptyHistory"))}</div>
+        <div>${escapeHTML(t("emptyHistorySub"))}</div>
+      </div>
+    `;
+
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="history-list">
+      ${historyEntries.map((entry, index) => {
+        const categoryName = DB_CATEGORY_MAP[entry.item_type]
+          ? getCategoryName(DB_CATEGORY_MAP[entry.item_type])
+          : entry.item_type;
+
+        const date = new Date(entry.created_at);
+
+        const formattedDate = Number.isNaN(date.getTime())
+          ? ""
+          : date.toLocaleString(currentLanguage);
+
+        const price = formatPrice(
+          Number(entry.price_paid),
+          entry.currency || "USD"
+        );
+
+        return `
+          <div class="history-item">
+            <div class="history-number">
+              #${String(index + 1).padStart(3, "0")}
+            </div>
+
+            <div class="history-change">
+              <strong>${escapeHTML(entry.item_value)}</strong>
+
+              <div class="history-meta">
+                ${escapeHTML(categoryName)}
+                ·
+                ${escapeHTML(entry.buyer_name || t("owner"))}
+              </div>
+
+              <div class="history-date">
+                ${escapeHTML(formattedDate)}
+              </div>
+            </div>
+
+            <div class="history-cost">
+              ${escapeHTML(price)}
+            </div>
+          </div>
+        `;
+      }).join("")}
     </div>
   `;
 }
 
+
+// ==========================================
+// APPLY SITE PREVIEW
+// ==========================================
+
 function applyPreview() {
-  const word = categories.find(c => c.id === "word").value;
-  const wordColor = categories.find(c => c.id === "wordColor").value;
-  const background = categories.find(c => c.id === "background").value;
-  const wordFont = categories.find(c => c.id === "wordFont").value;
-  const siteFont = categories.find(c => c.id === "siteFont").value;
+  const word = getCategoryValue("word");
+  const wordColor = getCategoryValue("wordColor");
+  const background = getCategoryValue("background");
+  const wordFont = getCategoryValue("wordFont");
+  const siteFont = getCategoryValue("siteFont");
 
   $("heroWord").textContent = word;
   $("heroWord").style.color = wordColor;
-  $("heroWord").style.fontFamily = `'${wordFont}', sans-serif`;
+  $("heroWord").style.fontFamily = getFontFamilyCSS(wordFont);
 
-  document.body.style.background = background;
-  document.body.style.fontFamily = `'${siteFont}', sans-serif`;
+  document.documentElement.style.setProperty("--bg", background);
+  document.documentElement.style.setProperty("--word-font", getFontFamilyCSS(wordFont));
+  document.documentElement.style.setProperty("--site-font", getFontFamilyCSS(siteFont));
+
+  document.body.style.background =
+    `radial-gradient(ellipse at 50% 5%, rgba(95,112,145,.13), transparent 42%), ${background}`;
+
+  document.body.style.fontFamily = getFontFamilyCSS(siteFont);
+
+  $("heroOwner").textContent = owners.word
+    ? `${t("buyer")}: ${owners.word}`
+    : t("initialOwner");
 }
 
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
 $("buyButton").addEventListener("click", openPurchaseModal);
+
 $("closeModal").addEventListener("click", closePurchaseModal);
+
 $("modalConfirm").addEventListener("click", () => {
   closePurchaseModal();
   showToast(t("toastUnavailable"));
@@ -1429,20 +1789,27 @@ $("purchaseModal").addEventListener("click", event => {
   }
 });
 
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closePurchaseModal();
+  }
+});
+
 $("languageSelect").addEventListener("change", event => {
   setLanguage(event.target.value);
 });
 
-// Восстанавливаем выбранный язык при следующем посещении.
-try {
-  const savedLanguage = localStorage.getItem("oneword-language");
-  if (savedLanguage && translations[savedLanguage]) {
-    currentLanguage = savedLanguage;
-  }
-} catch(e) {}
+
+// ==========================================
+// INITIALIZATION
+// ==========================================
 
 applyTranslations();
 applyPreview();
+
+// Load live data from Supabase after the local interface is ready.
+loadOneWordData();
+
 </script>
 
 </body>
