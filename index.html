@@ -1,206 +1,594 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08090b">
-<title>ONE WORD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090c">
+<meta name="description" content="ONE WORD — One word. One owner at a time.">
+<title>ONE WORD — Digital Ownership Experiment</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --bg:#08090b;
-  --panel:#111319;
+  --bg:#08090c;
+  --panel:#101116;
+  --panel2:#15171e;
   --line:#292c35;
-  --text:#f2f4f7;
-  --muted:#9296a2;
+  --text:#f2f2f4;
+  --muted:#858894;
   --accent:#d9ff64;
+  --danger:#ff7777;
   --font:"Manrope",sans-serif;
+  --mono:"DM Mono",monospace;
+  --word-font:"Space Grotesk",sans-serif;
+  --word-color:#f2f2f4;
 }
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:var(--font);transition:background .2s;
+
+* { box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:var(--bg);
+  font-family:var(--font);
+  transition:background .25s;
 }
-button,input,select{font:inherit}
-button{cursor:pointer}
-.container{width:min(1100px,calc(100% - 32px));margin:auto}
-header{
-  min-height:76px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  gap:18px;flex-wrap:wrap;padding:12px 0;
+
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+a { color:inherit;text-decoration:none; }
+
+.container {
+  width:min(1120px,calc(100% - 40px));
+  margin:auto;
 }
-.logo{font-size:19px;font-weight:800;letter-spacing:4px}
-.logo span{color:var(--accent)}
-nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-nav a,nav button{
-  color:var(--muted);text-decoration:none;
-  background:none;border:0;font-size:11px;
-  letter-spacing:1px;text-transform:uppercase;
+
+header {
+  min-height:76px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
 }
-nav a:hover,nav button:hover{color:var(--text)}
-select,input{
-  background:#090a0e;color:var(--text);
-  border:1px solid var(--line);padding:12px;
-  width:100%;min-width:0;
+
+.logo {
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:4px;
+  white-space:nowrap;
 }
-select:focus,input:focus{outline:1px solid var(--accent)}
-.language{
-  width:auto;max-width:110px;padding:9px;
+
+.logo span { color:var(--accent); }
+
+nav {
+  display:flex;
+  align-items:center;
+  gap:22px;
+  flex-wrap:wrap;
 }
-.hero{text-align:center;padding:85px 0 65px}
-.eyebrow{
-  color:var(--accent);font-size:10px;
-  letter-spacing:3px;text-transform:uppercase;
+
+nav a,.nav-button {
+  font-size:10px;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  color:var(--muted);
+  transition:.2s;
 }
-h1{
-  font-size:clamp(60px,12vw,125px);
-  line-height:.9;letter-spacing:-8px;
-  margin:28px 0;font-weight:800;
+
+nav a:hover,.nav-button:hover { color:var(--text); }
+
+.nav-button {
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--text);
+  padding:10px 14px;
+  max-width:180px;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
-.hero p{
-  color:var(--muted);font-size:13px;
-  line-height:1.9;max-width:470px;margin:auto;
+
+.language-select {
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:9px;
+  font-size:11px;
 }
-.featured{
-  margin:55px auto 0;min-height:220px;
-  border:1px solid var(--line);background:var(--panel);
-  display:flex;align-items:center;justify-content:center;
-  position:relative;padding:35px;
+
+.language-select option {
+  background:#111;
+  color:white;
 }
-.featured-label{
-  position:absolute;top:17px;left:18px;
-  color:var(--muted);font-size:9px;letter-spacing:2px;
+
+.hero {
+  text-align:center;
+  padding:100px 0 75px;
 }
-#featuredWord{
-  font-size:clamp(35px,8vw,78px);
-  font-weight:800;overflow-wrap:anywhere;
+
+.eyebrow {
+  color:var(--accent);
+  font:11px var(--mono);
+  letter-spacing:3px;
+  text-transform:uppercase;
 }
-.featured-owner{
-  position:absolute;bottom:16px;right:18px;
-  color:var(--muted);font-size:10px;
+
+h1 {
+  font-size:clamp(54px,11vw,120px);
+  letter-spacing:-8px;
+  line-height:.95;
+  margin:28px 0;
+  font-weight:800;
 }
-section{padding:55px 0;border-top:1px solid var(--line)}
-.section-head{
-  display:flex;justify-content:space-between;
-  align-items:end;gap:20px;margin-bottom:25px;
+
+.hero-sub {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.9;
+  max-width:490px;
+  margin:0 auto;
 }
-.index{font-size:10px;color:var(--accent);letter-spacing:2px}
-h2{font-size:28px;margin:8px 0 0}
-.note{color:var(--muted);font-size:11px;line-height:1.7}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.card{
-  background:var(--panel);border:1px solid var(--line);
-  padding:23px;min-width:0;
+
+.main-word {
+  margin:70px auto 0;
+  max-width:800px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  min-height:230px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  padding:40px;
 }
-.card h3{
-  margin:0 0 10px;font-size:13px;
-  text-transform:uppercase;letter-spacing:1px;
+
+.main-word-label {
+  position:absolute;
+  top:17px;
+  left:20px;
+  color:var(--muted);
+  font:10px var(--mono);
+  letter-spacing:2px;
 }
-.label{
-  display:block;color:var(--muted);
-  font-size:10px;letter-spacing:1px;
-  margin:17px 0 8px;text-transform:uppercase;
+
+#featuredWord {
+  font-family:var(--word-font);
+  color:var(--word-color);
+  font-size:clamp(38px,8vw,82px);
+  font-weight:800;
+  letter-spacing:-3px;
+  overflow-wrap:anywhere;
+  text-align:center;
 }
-.primary,.secondary{
-  width:100%;padding:14px;margin-top:15px;
-  font-size:10px;letter-spacing:1.3px;
-  font-weight:800;text-transform:uppercase;
+
+.featured-owner {
+  position:absolute;
+  bottom:17px;
+  right:20px;
+  color:var(--muted);
+  font:10px var(--mono);
 }
-.primary{background:var(--accent);color:#090a0b;border:0}
-.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.price-line{
-  display:flex;justify-content:space-between;gap:12px;
-  padding:14px 0;border-bottom:1px solid var(--line);
-  font-size:12px;
-}
-.price-line:last-child{border:0}
-.price{color:var(--accent);font-variant-numeric:tabular-nums}
-.custom-card{
-  background:var(--panel);border:1px solid var(--line);
-  padding:20px;min-width:0;
-}
-.custom-card h3{font-size:13px;margin:0}
-.custom-card p{font-size:11px;color:var(--muted);line-height:1.6}
-.custom-price{color:var(--accent);font-size:13px;margin:15px 0}
-input[type=color]{height:45px;padding:4px}
-.notice{
-  border:1px solid var(--line);padding:13px;
-  margin-top:15px;color:var(--muted);
-  font-size:11px;line-height:1.7;
-}
-.item{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:15px;padding:15px 0;border-bottom:1px solid var(--line);
-}
-.item strong{font-size:14px}
-.item small{display:block;color:var(--muted);margin-top:5px;font-size:10px}
-.item button{width:auto;margin:0;padding:10px}
-.history-item{
-  display:flex;justify-content:space-between;
-  padding:13px 0;border-bottom:1px solid var(--line);
-  font-size:12px;gap:15px;
-}
-.muted{color:var(--muted)}
-#message{
-  position:fixed;bottom:20px;left:50%;
-  transform:translateX(-50%);z-index:30;
-  display:none;background:var(--accent);color:#111;
-  padding:14px 20px;font-size:12px;
-  width:max-content;max-width:calc(100% - 30px);
-}
-.modal-bg{
-  display:none;position:fixed;inset:0;
-  background:#000c;z-index:20;
-  align-items:center;justify-content:center;padding:20px;
-}
-.modal{
-  width:min(430px,100%);background:var(--panel);
-  border:1px solid var(--line);padding:25px;
-}
-.modal h3{margin-top:0}
-.modal-close{float:right;background:none;border:0;color:var(--muted);font-size:22px}
-.checks{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;margin-top:12px;
-}
-.checks label{font-size:11px;color:var(--muted)}
-.checks input{width:auto}
-footer{
-  text-align:center;padding:35px 0;
-  color:var(--muted);font-size:10px;
+
+section {
+  padding:65px 0;
   border-top:1px solid var(--line);
 }
-@media(max-width:700px){
-  .grid{grid-template-columns:1fr}
-  .section-head{display:block}
-  .section-head .note{margin-top:12px}
-  h1{letter-spacing:-4px}
-  nav{gap:12px}
-  nav a,nav button{font-size:9px}
-  .featured{min-height:170px}
+
+.section-head {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:30px;
+}
+
+.section-index {
+  font:11px var(--mono);
+  color:var(--accent);
+}
+
+h2 {
+  font-size:30px;
+  letter-spacing:-1px;
+  margin:8px 0 0;
+}
+
+.section-note {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+  max-width:390px;
+}
+
+.card {
+  border:1px solid var(--line);
+  background:var(--panel);
+  padding:25px;
+  margin-bottom:15px;
+  min-width:0;
+}
+
+.card-title {
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  margin-bottom:20px;
+}
+
+.field-label {
+  display:block;
+  color:var(--muted);
+  font:10px var(--mono);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  margin:17px 0 9px;
+}
+
+input,select {
+  width:100%;
+  background:#090a0e;
+  border:1px solid var(--line);
+  color:var(--text);
+  padding:14px 15px;
+  outline:none;
+  border-radius:0;
+}
+
+input:focus,select:focus {
+  border-color:var(--accent);
+}
+
+input::placeholder { color:#5f626d; }
+
+input[type="checkbox"] {
+  width:auto;
+  accent-color:var(--accent);
+}
+
+input[type="color"] {
+  height:48px;
+  padding:4px;
+}
+
+.primary {
+  background:var(--accent);
+  color:#090a0e;
+  border:0;
+  padding:15px 22px;
+  font-weight:800;
+  font-size:11px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  transition:.2s;
+}
+
+.primary:hover { background:#e7ff9b; }
+
+.primary:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.secondary {
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:14px 18px;
+  font-size:10px;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+
+.secondary:hover { border-color:var(--accent); }
+
+.full {
+  width:100%;
+  margin-top:18px;
+}
+
+.price-line {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:15px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.price-line:last-child { border:0; }
+
+.price-name { font-size:13px; }
+
+.price-value {
+  font:14px var(--mono);
+  color:var(--accent);
+  white-space:nowrap;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.custom-card {
+  border:1px solid var(--line);
+  background:var(--panel);
+  padding:23px;
+  min-width:0;
+}
+
+.custom-card h3 {
+  font-size:13px;
+  margin:0 0 8px;
+}
+
+.custom-card p {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.custom-card .price-value {
+  display:block;
+  margin:17px 0;
+}
+
+.custom-card input,.custom-card select {
+  margin-top:10px;
+}
+
+.history-list {
+  display:flex;
+  flex-direction:column;
+}
+
+.history-item {
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  padding:16px 0;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+}
+
+.history-item small {
+  color:var(--muted);
+  display:block;
+  margin-top:5px;
+}
+
+.muted { color:var(--muted); }
+
+.market-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:18px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.market-word {
+  font-size:17px;
+  font-weight:800;
+}
+
+.market-meta {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.market-price {
+  font:13px var(--mono);
+  color:var(--accent);
+}
+
+.notice {
+  padding:13px 15px;
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin-top:15px;
+}
+
+.check-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+
+.check-grid label {
+  font-size:11px;
+  color:var(--muted);
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+#message {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#e9f7bd;
+  color:#111;
+  padding:13px 20px;
+  font-size:12px;
+  z-index:30;
+  display:none;
+  width:max-content;
+  max-width:calc(100% - 30px);
+}
+
+#message.error {
+  background:#ff7777;
+  color:#190707;
+}
+
+footer {
+  border-top:1px solid var(--line);
+  padding:35px 0;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+  text-align:center;
+}
+
+.modal-backdrop {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.82);
+  backdrop-filter:blur(8px);
+  z-index:20;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  overflow-y:auto;
+}
+
+.modal-backdrop.open { display:flex; }
+
+.modal {
+  width:min(470px,100%);
+  background:#101116;
+  border:1px solid var(--line);
+  padding:30px;
+  position:relative;
+  max-height:90vh;
+  overflow-y:auto;
+}
+
+.modal h3 {
+  margin:0 0 10px;
+  font-size:22px;
+}
+
+.modal p {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.modal-close {
+  position:absolute;
+  right:17px;
+  top:14px;
+  background:none;
+  border:0;
+  color:var(--muted);
+  font-size:23px;
+}
+
+.auth-tabs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:22px 0;
+}
+
+.auth-tab {
+  padding:12px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+.auth-tab.active {
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.auth-status {
+  font-size:12px;
+  line-height:1.6;
+  margin-top:15px;
+  color:var(--accent);
+  overflow-wrap:anywhere;
+}
+
+.auth-link {
+  display:block;
+  margin-top:18px;
+  color:var(--muted);
+  background:none;
+  border:0;
+  padding:0;
+  font-size:11px;
+  text-decoration:underline;
+}
+
+.hidden { display:none !important; }
+
+@media(max-width:760px) {
+  header {
+    min-height:70px;
+    flex-wrap:wrap;
+    padding:15px 0;
+  }
+
+  nav { gap:12px; }
+
+  nav a { font-size:9px; }
+
+  .hero { padding:75px 0 50px; }
+
+  h1 { letter-spacing:-4px; }
+
+  .grid { grid-template-columns:1fr; }
+
+  .section-head {
+    align-items:start;
+    flex-direction:column;
+  }
+
+  .main-word { min-height:170px; }
+
+  .container { width:calc(100% - 30px); }
+}
+
+@media(max-width:430px) {
+  .check-grid { grid-template-columns:1fr 1fr; }
+  .modal { padding:23px; }
+  .market-item { align-items:flex-start; }
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <header>
   <a class="logo" href="#">ONE <span>WORD</span></a>
+
   <nav>
-    <a href="#buy" data-t="navBuy">Acquire</a>
-    <a href="#customize" data-t="navCustomize">Customize</a>
-    <a href="#market" data-t="navMarket">Market</a>
-    <a href="#history" data-t="navHistory">History</a>
-    <button id="accountButton" onclick="openAuth()" data-t="account">Account</button>
-    <select id="languageSelect" class="language">
+    <a href="#buy" data-i18n="navBuy">Acquire</a>
+    <a href="#customize" data-i18n="navCustomize">Customize</a>
+    <a href="#market" data-i18n="navMarket">Market</a>
+    <a href="#history" data-i18n="navHistory">History</a>
+
+    <button class="nav-button" id="accountButton" type="button">
+      Account
+    </button>
+
+    <select class="language-select" id="languageSelect" aria-label="Language">
       <option value="en">EN</option>
       <option value="ru">RU</option>
       <option value="uk">UK</option>
@@ -217,933 +605,2071 @@ footer{
 </header>
 
 <main>
-  <div class="hero">
-    <div class="eyebrow" data-t="eyebrow">A DIGITAL OWNERSHIP EXPERIMENT</div>
-    <h1>ONE<br>WORD.</h1>
-    <p data-t="hero">One word. One owner. Until the next. A small piece of the internet with a history of its own.</p>
 
-    <div class="featured">
-      <div class="featured-label" data-t="currentlyOwned">CURRENTLY OWNED</div>
-      <div id="featuredWord">ONE WORD</div>
-      <div class="featured-owner" id="featuredOwner">ONE WORD PROJECT</div>
-    </div>
+<div class="hero">
+
+  <div class="eyebrow" data-i18n="eyebrow">
+    A DIGITAL OWNERSHIP EXPERIMENT
   </div>
 
-  <section id="buy">
-    <div class="section-head">
-      <div>
-        <div class="index">01 / PRIMARY MARKET</div>
-        <h2 data-t="buyTitle">Acquire a word</h2>
-      </div>
-      <div class="note" data-t="buyNote">One word can only be acquired once on the primary market.</div>
+  <h1>ONE<br>WORD.</h1>
+
+  <p class="hero-sub" data-i18n="heroText">
+    One word. One owner. Until the next.
+    A small piece of the internet with a history of its own.
+  </p>
+
+  <div class="main-word">
+
+    <div class="main-word-label" data-i18n="currentlyOwned">
+      CURRENTLY OWNED
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3 data-t="chooseWord">Choose your word</h3>
+    <div id="featuredWord">ONE WORD</div>
 
-        <label class="label" for="wordInput" data-t="wordLabel">Your word</label>
-        <input id="wordInput" maxlength="80" placeholder="Enter a word">
-
-        <label class="label" for="ownerName" data-t="ownerLabel">Owner name on certificate</label>
-        <input id="ownerName" maxlength="80" placeholder="Your name">
-
-        <div class="label" data-t="certLanguages">Certificate languages</div>
-        <div class="checks" id="certificateLanguages">
-          <label><input type="checkbox" value="en" checked> English</label>
-          <label><input type="checkbox" value="ru"> Русский</label>
-          <label><input type="checkbox" value="uk"> Українська</label>
-          <label><input type="checkbox" value="de"> Deutsch</label>
-          <label><input type="checkbox" value="fr"> Français</label>
-          <label><input type="checkbox" value="es"> Español</label>
-          <label><input type="checkbox" value="pt"> Português</label>
-          <label><input type="checkbox" value="zh"> 中文</label>
-          <label><input type="checkbox" value="ja"> 日本語</label>
-          <label><input type="checkbox" value="hi"> हिन्दी</label>
-          <label><input type="checkbox" value="ko"> 한국어</label>
-        </div>
-
-        <button class="primary" id="buyWordButton" onclick="buyWord()" data-t="continue">Continue</button>
-
-        <div class="notice" data-t="certificateNotice">
-          The certificate confirms ownership inside ONE WORD. It does not grant exclusive legal rights to a word in the real world.
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 data-t="priceInfo">Price information</h3>
-        <div class="price-line">
-          <span data-t="nextWord">Next word price</span>
-          <strong class="price" id="wordPrice">$1.00</strong>
-        </div>
-        <div class="price-line">
-          <span data-t="growth">Growth</span>
-          <strong class="price">×1.10</strong>
-        </div>
-        <div class="price-line">
-          <span data-t="availability">Availability</span>
-          <strong class="price" data-t="once">ONE TIME</strong>
-        </div>
-        <div class="notice" data-t="priceNotice">
-          Price is fixed when an order is created.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="customize">
-    <div class="section-head">
-      <div>
-        <div class="index">02 / CUSTOMIZATION</div>
-        <h2 data-t="customTitle">Customize ONE WORD</h2>
-      </div>
-      <div class="note" data-t="customNote">
-        One shared price for all four categories. One setting per purchase.
-      </div>
+    <div class="featured-owner" id="featuredOwner">
+      ONE WORD PROJECT
     </div>
 
-    <div class="card">
-      <div class="price-line">
-        <span data-t="nextCustom">Next customization price</span>
-        <strong class="price" id="customPrice">$0.50</strong>
-      </div>
-      <div class="price-line">
-        <span data-t="growth">Growth</span>
-        <strong class="price">×1.10</strong>
-      </div>
-      <div class="notice" data-t="sharedPrice">
-        All four customization settings share one price counter.
-      </div>
-    </div>
-
-    <div class="grid" style="margin-top:15px">
-      <div class="custom-card">
-        <h3 data-t="wordColor">Word color</h3>
-        <p data-t="wordColorDesc">Change the central word color.</p>
-        <input type="color" id="wordColorInput" value="#F2F4F7">
-        <button class="secondary" onclick="buyCustomization('wordColor')" data-t="buySetting">Buy this setting</button>
-      </div>
-
-      <div class="custom-card">
-        <h3 data-t="background">Background</h3>
-        <p data-t="backgroundDesc">Change the website background.</p>
-        <input type="color" id="backgroundInput" value="#08090B">
-        <button class="secondary" onclick="buyCustomization('background')" data-t="buySetting">Buy this setting</button>
-      </div>
-
-      <div class="custom-card">
-        <h3 data-t="wordFont">Word font</h3>
-        <p data-t="wordFontDesc">Choose the central word typeface.</p>
-        <select id="wordFontInput">
-          <option value="Manrope">Manrope</option>
-          <option value="Georgia">Georgia</option>
-          <option value="Arial">Arial</option>
-          <option value="Courier New">Courier New</option>
-          <option value="Impact">Impact</option>
-        </select>
-        <button class="secondary" onclick="buyCustomization('wordFont')" data-t="buySetting">Buy this setting</button>
-      </div>
-
-      <div class="custom-card">
-        <h3 data-t="siteFont">Website font</h3>
-        <p data-t="siteFontDesc">Choose the website interface typeface.</p>
-        <select id="siteFontInput">
-          <option value="Manrope">Manrope</option>
-          <option value="Arial">Arial</option>
-          <option value="Georgia">Georgia</option>
-          <option value="Verdana">Verdana</option>
-          <option value="Courier New">Courier New</option>
-        </select>
-        <button class="secondary" onclick="buyCustomization('siteFont')" data-t="buySetting">Buy this setting</button>
-      </div>
-    </div>
-    <div class="notice" data-t="customNotice">
-      A purchase changes only the selected category. The other settings remain unchanged.
-    </div>
-  </section>
-
-  <section id="market">
-    <div class="section-head">
-      <div>
-        <div class="index">03 / SECONDARY MARKET</div>
-        <h2 data-t="marketTitle">The word market</h2>
-      </div>
-      <div class="note" data-t="marketNote">Owners can offer their words to the next owner.</div>
-    </div>
-
-    <div class="card">
-      <div class="price-line">
-        <span data-t="secondaryPrice">Secondary price</span>
-        <strong class="price">90%</strong>
-      </div>
-      <div class="price-line">
-        <span data-t="commission">Website commission</span>
-        <strong class="price">10%</strong>
-      </div>
-      <div class="price-line">
-        <span data-t="sellerReceives">Seller receives</span>
-        <strong class="price">90% of sale price</strong>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:15px">
-      <h3 data-t="activeListings">Active listings</h3>
-      <div id="marketListings" class="muted">Loading…</div>
-    </div>
-
-    <div class="card" style="margin-top:15px">
-      <h3 data-t="myWords">My words</h3>
-      <div id="myWords" class="muted">Sign in to view your words.</div>
-      <button class="secondary" onclick="loadMyWords()" data-t="refreshWords">Refresh my words</button>
-    </div>
-  </section>
-
-  <section id="history">
-    <div class="section-head">
-      <div>
-        <div class="index">04 / HISTORY</div>
-        <h2 data-t="historyTitle">Ownership history</h2>
-      </div>
-    </div>
-    <div class="card" id="historyList">—</div>
-  </section>
-
-  <section id="certificate">
-    <div class="section-head">
-      <div>
-        <div class="index">05 / CERTIFICATES</div>
-        <h2 data-t="certificateTitle">Certificate lookup</h2>
-      </div>
-    </div>
-    <div class="card">
-      <label class="label" for="certificateId" data-t="certificateId">Certificate ID</label>
-      <input id="certificateId" placeholder="UUID">
-      <button class="secondary" onclick="lookupCertificate()" data-t="lookup">Find certificate</button>
-      <div id="certificateResult" class="notice" style="display:none"></div>
-    </div>
-  </section>
-</main>
-
-<footer>ONE WORD — ONE OWNER AT A TIME</footer>
+  </div>
 </div>
 
-<div id="message"></div>
+<section id="buy">
 
-<div class="modal-bg" id="authModal">
-  <div class="modal">
-    <button class="modal-close" onclick="closeAuth()">×</button>
-    <h3 data-t="accountTitle">Your account</h3>
-    <p data-t="accountDescription">Sign in with your email.</p>
-    <label class="label" for="authEmail">EMAIL</label>
-    <input type="email" id="authEmail" placeholder="you@example.com">
-    <button class="primary" onclick="sendLogin()" data-t="sendLogin">Send login link</button>
-    <div class="notice" id="authStatus"></div>
+  <div class="section-head">
+    <div>
+      <div class="section-index">01 / PRIMARY MARKET</div>
+      <h2 data-i18n="acquireTitle">Acquire a word</h2>
+    </div>
+
+    <div class="section-note" data-i18n="acquireNote">
+      A word can only be acquired once on the primary market.
+    </div>
   </div>
+
+  <div class="grid">
+
+    <div class="card">
+
+      <div class="card-title" data-i18n="chooseWord">
+        CHOOSE YOUR WORD
+      </div>
+
+      <label class="field-label" for="wordInput" data-i18n="wordLabel">
+        YOUR WORD
+      </label>
+
+      <input
+        id="wordInput"
+        maxlength="80"
+        placeholder="Enter one word"
+        autocomplete="off"
+      >
+
+      <label class="field-label" for="ownerName" data-i18n="ownerLabel">
+        OWNER NAME ON CERTIFICATE
+      </label>
+
+      <input
+        id="ownerName"
+        maxlength="80"
+        placeholder="Your name"
+        autocomplete="name"
+      >
+
+      <div class="field-label" data-i18n="certificateLanguages">
+        CERTIFICATE LANGUAGES
+      </div>
+
+      <div class="check-grid" id="certificateLanguages">
+
+        <label><input type="checkbox" value="en" checked> English</label>
+        <label><input type="checkbox" value="ru"> Русский</label>
+        <label><input type="checkbox" value="uk"> Українська</label>
+        <label><input type="checkbox" value="de"> Deutsch</label>
+        <label><input type="checkbox" value="fr"> Français</label>
+        <label><input type="checkbox" value="es"> Español</label>
+        <label><input type="checkbox" value="pt"> Português</label>
+        <label><input type="checkbox" value="zh"> 中文</label>
+        <label><input type="checkbox" value="ja"> 日本語</label>
+        <label><input type="checkbox" value="hi"> हिन्दी</label>
+        <label><input type="checkbox" value="ko"> 한국어</label>
+
+      </div>
+
+      <button
+        class="primary full"
+        id="buyWordButton"
+        type="button"
+        data-i18n="continuePurchase"
+      >
+        CONTINUE
+      </button>
+
+      <div class="notice" data-i18n="certificateNotice">
+        The certificate confirms ownership inside the ONE WORD platform.
+        It does not grant exclusive legal rights to a word in the real world.
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-title" data-i18n="priceInformation">
+        PRICE INFORMATION
+      </div>
+
+      <div class="price-line">
+        <span class="price-name" data-i18n="nextWordPrice">
+          Next word price
+        </span>
+        <span class="price-value" id="wordPrice">$1.00</span>
+      </div>
+
+      <div class="price-line">
+        <span class="price-name" data-i18n="growthRate">
+          Price growth
+        </span>
+        <span class="price-value">×1.10</span>
+      </div>
+
+      <div class="price-line">
+        <span class="price-name" data-i18n="wordAvailability">
+          Availability
+        </span>
+        <span class="price-value" data-i18n="oneTime">
+          ONE TIME
+        </span>
+      </div>
+
+      <div class="notice" data-i18n="priceNotice">
+        The price is fixed when the order is created. A price change later
+        does not alter an existing pending order.
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section id="customize">
+
+  <div class="section-head">
+    <div>
+      <div class="section-index">02 / CUSTOMIZATION</div>
+      <h2 data-i18n="customizeTitle">Make it yours</h2>
+    </div>
+
+    <div class="section-note" data-i18n="customizeNote">
+      Four settings. One shared price. Each purchase changes one setting.
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div class="custom-card">
+
+      <h3 data-i18n="wordColor">Word color</h3>
+      <p data-i18n="wordColorDesc">
+        Change the color of the central word.
+      </p>
+
+      <span class="price-value customization-price">$0.50</span>
+
+      <input type="color" id="wordColorInput" value="#f2f2f4">
+
+      <button
+        class="secondary full customization-button"
+        data-category="wordColor"
+        data-i18n="purchaseSetting"
+      >
+        PURCHASE SETTING
+      </button>
+
+    </div>
+
+    <div class="custom-card">
+
+      <h3 data-i18n="background">Background</h3>
+      <p data-i18n="backgroundDesc">
+        Change the background color of the website.
+      </p>
+
+      <span class="price-value customization-price">$0.50</span>
+
+      <input type="color" id="backgroundInput" value="#08090c">
+
+      <button
+        class="secondary full customization-button"
+        data-category="background"
+        data-i18n="purchaseSetting"
+      >
+        PURCHASE SETTING
+      </button>
+
+    </div>
+
+    <div class="custom-card">
+
+      <h3 data-i18n="wordFont">Word font</h3>
+      <p data-i18n="wordFontDesc">
+        Choose a typeface for the central word.
+      </p>
+
+      <span class="price-value customization-price">$0.50</span>
+
+      <select id="wordFontInput">
+        <option value="Space Grotesk">Space Grotesk</option>
+        <option value="Manrope">Manrope</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Arial">Arial</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Impact">Impact</option>
+      </select>
+
+      <button
+        class="secondary full customization-button"
+        data-category="wordFont"
+        data-i18n="purchaseSetting"
+      >
+        PURCHASE SETTING
+      </button>
+
+    </div>
+
+    <div class="custom-card">
+
+      <h3 data-i18n="siteFont">Website font</h3>
+      <p data-i18n="siteFontDesc">
+        Choose the typeface for the website interface.
+      </p>
+
+      <span class="price-value customization-price">$0.50</span>
+
+      <select id="siteFontInput">
+        <option value="Manrope">Manrope</option>
+        <option value="Arial">Arial</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Courier New">Courier New</option>
+      </select>
+
+      <button
+        class="secondary full customization-button"
+        data-category="siteFont"
+        data-i18n="purchaseSetting"
+      >
+        PURCHASE SETTING
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="notice" data-i18n="customRepeatNotice">
+    All four customization categories share one price sequence.
+    After every successful customization purchase, the next price increases by 10%.
+  </div>
+
+</section>
+
+<section id="market">
+
+  <div class="section-head">
+    <div>
+      <div class="section-index">03 / SECONDARY MARKET</div>
+      <h2 data-i18n="marketTitle">The word market</h2>
+    </div>
+
+    <div class="section-note" data-i18n="marketNote">
+      Existing owners can offer their words to the next owner.
+    </div>
+  </div>
+
+  <div class="card">
+
+    <div class="price-line">
+      <span class="price-name" data-i18n="resalePrice">
+        Current resale price
+      </span>
+      <span class="price-value" id="resalePrice">—</span>
+    </div>
+
+    <div class="price-line">
+      <span class="price-name" data-i18n="platformFee">
+        ONE WORD commission
+      </span>
+      <span class="price-value">10%</span>
+    </div>
+
+    <div class="price-line">
+      <span class="price-name" data-i18n="sellerReceives">
+        Seller receives
+      </span>
+      <span class="price-value">90%</span>
+    </div>
+
+    <div class="notice" data-i18n="marketFeeNotice">
+      The resale price is calculated from the current primary-market word price.
+      The final payment and commission are determined by the server.
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="card-title" data-i18n="activeListings">
+      ACTIVE LISTINGS
+    </div>
+
+    <div id="marketListings" class="muted">—</div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="card-title" data-i18n="yourWord">
+      YOUR WORD
+    </div>
+
+    <p class="section-note" data-i18n="listingDescription">
+      If you own a word with an active certificate, you can list it for resale.
+    </p>
+
+    <label class="field-label" for="listingWordId" data-i18n="wordIdLabel">
+      WORD ID
+    </label>
+
+    <input id="listingWordId" placeholder="Word ID">
+
+    <button
+      class="secondary full"
+      id="listWordButton"
+      type="button"
+      data-i18n="listWord"
+    >
+      LIST MY WORD
+    </button>
+
+    <div class="notice" data-i18n="listingNotice">
+      The listing is processed by the server. The current owner must be verified.
+    </div>
+
+  </div>
+
+</section>
+
+<section id="history">
+
+  <div class="section-head">
+    <div>
+      <div class="section-index">04 / HISTORY</div>
+      <h2 data-i18n="historyTitle">Ownership history</h2>
+    </div>
+
+    <div class="section-note" data-i18n="historyNote">
+      Every transfer becomes part of the word's history.
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="historyList" class="history-list">
+      <div class="muted">—</div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  ONE WORD © 2026 — ONE OWNER AT A TIME
+</footer>
+
+</div>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+<!-- AUTHENTICATION MODAL -->
+
+<div class="modal-backdrop" id="authModal">
+
+  <div class="modal">
+
+    <button class="modal-close" id="authClose" type="button">×</button>
+
+    <h3 data-i18n="accountTitle">Your account</h3>
+
+    <p data-i18n="accountDescription">
+      Create an account or sign in to manage your words and certificates.
+    </p>
+
+    <div class="auth-tabs">
+
+      <button
+        class="auth-tab active"
+        id="registerTab"
+        type="button"
+        data-i18n="registerTab"
+      >
+        REGISTER
+      </button>
+
+      <button
+        class="auth-tab"
+        id="loginTab"
+        type="button"
+        data-i18n="loginTab"
+      >
+        SIGN IN
+      </button>
+
+    </div>
+
+    <div id="registerPanel">
+
+      <label class="field-label" for="authName" data-i18n="nameLabel">
+        DISPLAY NAME
+      </label>
+
+      <input
+        id="authName"
+        type="text"
+        maxlength="80"
+        autocomplete="name"
+        placeholder="Your name"
+      >
+
+      <label class="field-label" for="authEmail" data-i18n="emailLabel">
+        EMAIL ADDRESS
+      </label>
+
+      <input
+        id="authEmail"
+        type="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+      >
+
+      <label class="field-label" for="authPassword" data-i18n="passwordLabel">
+        PASSWORD
+      </label>
+
+      <input
+        id="authPassword"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        placeholder="At least 8 characters"
+      >
+
+      <label class="field-label" for="authPasswordRepeat" data-i18n="repeatPasswordLabel">
+        REPEAT PASSWORD
+      </label>
+
+      <input
+        id="authPasswordRepeat"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        placeholder="Repeat password"
+      >
+
+      <button
+        class="primary full"
+        id="registerButton"
+        type="button"
+        data-i18n="createAccount"
+      >
+        CREATE ACCOUNT
+      </button>
+
+    </div>
+
+    <div id="loginPanel" class="hidden">
+
+      <label class="field-label" for="loginEmail" data-i18n="emailLabel">
+        EMAIL ADDRESS
+      </label>
+
+      <input
+        id="loginEmail"
+        type="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+      >
+
+      <label class="field-label" for="loginPassword" data-i18n="passwordLabel">
+        PASSWORD
+      </label>
+
+      <input
+        id="loginPassword"
+        type="password"
+        autocomplete="current-password"
+        placeholder="Your password"
+      >
+
+      <button
+        class="primary full"
+        id="loginButton"
+        type="button"
+        data-i18n="signIn"
+      >
+        SIGN IN
+      </button>
+
+      <button
+        class="auth-link"
+        id="forgotPasswordButton"
+        type="button"
+        data-i18n="forgotPassword"
+      >
+        Forgot your password?
+      </button>
+
+    </div>
+
+    <div id="recoveryPanel" class="hidden">
+
+      <label class="field-label" for="recoveryEmail" data-i18n="emailLabel">
+        EMAIL ADDRESS
+      </label>
+
+      <input
+        id="recoveryEmail"
+        type="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+      >
+
+      <button
+        class="primary full"
+        id="sendRecoveryButton"
+        type="button"
+        data-i18n="sendRecovery"
+      >
+        SEND RECOVERY EMAIL
+      </button>
+
+      <button
+        class="auth-link"
+        id="backToLoginButton"
+        type="button"
+        data-i18n="backToLogin"
+      >
+        Back to sign in
+      </button>
+
+    </div>
+
+    <div id="newPasswordPanel" class="hidden">
+
+      <label class="field-label" for="newPassword" data-i18n="newPasswordLabel">
+        NEW PASSWORD
+      </label>
+
+      <input
+        id="newPassword"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+      >
+
+      <button
+        class="primary full"
+        id="saveNewPasswordButton"
+        type="button"
+        data-i18n="savePassword"
+      >
+        SAVE NEW PASSWORD
+      </button>
+
+    </div>
+
+    <div id="authStatus" class="auth-status" aria-live="polite"></div>
+
+  </div>
+
 </div>
 
 <script>
 /* =========================================================
-   SUPABASE CONFIGURATION
+   ONE WORD — CONFIGURATION
    ========================================================= */
 
-const SUPABASE_URL = "https://ghfzydzlgzkqauowmjsm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_9dUxiFdaVrqnwKoE7mUgUg_GLGpsbiL";
+const SUPABASE_URL =
+  "https://ghfzydzlgzkqauowmjsm.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_9dUxiFdaVrqnwKoE7mUgUg_GLGpsbiL";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_ANON_KEY
 );
 
-let currentUser = null;
-let currentState = {};
-let currentLanguage = localStorage.getItem("ow_language") || "en";
+/*
+  Existing server-side API:
 
+  RPC:
+    ow2_public_state()
+
+  Edge Functions:
+    ow-translate-word
+    ow-create-customization-order
+    ow-create-market-listing
+
+  Important:
+  Payment confirmation, ownership transfer and certificates
+  must be performed by trusted server-side code.
+
+  Never put the Supabase service_role key in this file.
+*/
+
+/* =========================================================
+   GLOBAL STATE
+   ========================================================= */
+
+const LANGUAGES = [
+  "en","ru","uk","de","fr","es","pt","zh","ja","hi","ko"
+];
+
+let currentLanguage =
+  localStorage.getItem("ow_language") || "en";
+
+if (!LANGUAGES.includes(currentLanguage)) {
+  currentLanguage = "en";
+}
+
+let currentUser = null;
+let currentSession = null;
+let currentState = null;
+let recoveryMode = false;
 
 /* =========================================================
    TRANSLATIONS
    ========================================================= */
 
 const I18N = {
+
 en:{
-navBuy:"Acquire",navCustomize:"Customize",navMarket:"Market",navHistory:"History",account:"Account",
-eyebrow:"A DIGITAL OWNERSHIP EXPERIMENT",hero:"One word. One owner. Until the next. A small piece of the internet with a history of its own.",
-currentlyOwned:"CURRENTLY OWNED",buyTitle:"Acquire a word",buyNote:"One word can only be acquired once on the primary market.",
-chooseWord:"Choose your word",wordLabel:"Your word",ownerLabel:"Owner name on certificate",
-certLanguages:"Certificate languages",continue:"Continue",certificateNotice:"The certificate confirms ownership inside ONE WORD. It does not grant exclusive legal rights to a word in the real world.",
-priceInfo:"Price information",nextWord:"Next word price",growth:"Growth",availability:"Availability",once:"ONE TIME",priceNotice:"Price is fixed when an order is created.",
-customTitle:"Customize ONE WORD",customNote:"One shared price for all four categories. One setting per purchase.",
-nextCustom:"Next customization price",sharedPrice:"All four customization settings share one price counter.",
-wordColor:"Word color",wordColorDesc:"Change the central word color.",background:"Background",backgroundDesc:"Change the website background.",
-wordFont:"Word font",wordFontDesc:"Choose the central word typeface.",siteFont:"Website font",siteFontDesc:"Choose the website interface typeface.",
-buySetting:"Buy this setting",customNotice:"A purchase changes only the selected category. The other settings remain unchanged.",
-marketTitle:"The word market",marketNote:"Owners can offer their words to the next owner.",secondaryPrice:"Secondary price",commission:"Website commission",
-sellerReceives:"Seller receives",activeListings:"Active listings",myWords:"My words",refreshWords:"Refresh my words",
-historyTitle:"Ownership history",certificateTitle:"Certificate lookup",certificateId:"Certificate ID",lookup:"Find certificate",
-accountTitle:"Your account",accountDescription:"Sign in with your email.",sendLogin:"Send login link"
+navBuy:"Acquire",
+navCustomize:"Customize",
+navMarket:"Market",
+navHistory:"History",
+account:"Account",
+eyebrow:"A DIGITAL OWNERSHIP EXPERIMENT",
+heroText:"One word. One owner. Until the next. A small piece of the internet with a history of its own.",
+currentlyOwned:"CURRENTLY OWNED",
+acquireTitle:"Acquire a word",
+acquireNote:"A word can only be acquired once on the primary market.",
+chooseWord:"CHOOSE YOUR WORD",
+wordLabel:"YOUR WORD",
+ownerLabel:"OWNER NAME ON CERTIFICATE",
+certificateLanguages:"CERTIFICATE LANGUAGES",
+continuePurchase:"CONTINUE",
+certificateNotice:"The certificate confirms ownership inside the ONE WORD platform. It does not grant exclusive legal rights to a word in the real world.",
+priceInformation:"PRICE INFORMATION",
+nextWordPrice:"Next word price",
+growthRate:"Price growth",
+wordAvailability:"Availability",
+oneTime:"ONE TIME",
+priceNotice:"The price is fixed when the order is created. A price change later does not alter an existing pending order.",
+customizeTitle:"Make it yours",
+customizeNote:"Four settings. One shared price. Each purchase changes one setting.",
+wordColor:"Word color",
+wordColorDesc:"Change the color of the central word.",
+background:"Background",
+backgroundDesc:"Change the background color of the website.",
+wordFont:"Word font",
+wordFontDesc:"Choose a typeface for the central word.",
+siteFont:"Website font",
+siteFontDesc:"Choose the typeface for the website interface.",
+purchaseSetting:"PURCHASE SETTING",
+customRepeatNotice:"All four customization categories share one price sequence. After every successful customization purchase, the next price increases by 10%.",
+marketTitle:"The word market",
+marketNote:"Existing owners can offer their words to the next owner.",
+resalePrice:"Current resale price",
+platformFee:"ONE WORD commission",
+sellerReceives:"Seller receives",
+marketFeeNotice:"The resale price is calculated from the current primary-market word price. The final payment and commission are determined by the server.",
+activeListings:"ACTIVE LISTINGS",
+yourWord:"YOUR WORD",
+listingDescription:"If you own a word with an active certificate, you can list it for resale.",
+wordIdLabel:"WORD ID",
+listWord:"LIST MY WORD",
+listingNotice:"The listing is processed by the server. The current owner must be verified.",
+historyTitle:"Ownership history",
+historyNote:"Every transfer becomes part of the word's history.",
+accountTitle:"Your account",
+accountDescription:"Create an account or sign in to manage your words and certificates.",
+registerTab:"REGISTER",
+loginTab:"SIGN IN",
+nameLabel:"DISPLAY NAME",
+emailLabel:"EMAIL ADDRESS",
+passwordLabel:"PASSWORD",
+repeatPasswordLabel:"REPEAT PASSWORD",
+createAccount:"CREATE ACCOUNT",
+signIn:"SIGN IN",
+forgotPassword:"Forgot your password?",
+sendRecovery:"SEND RECOVERY EMAIL",
+backToLogin:"Back to sign in",
+newPasswordLabel:"NEW PASSWORD",
+savePassword:"SAVE NEW PASSWORD",
+processing:"PROCESSING...",
+signedIn:"SIGNED IN",
+signOut:"SIGN OUT",
+authRequired:"Please sign in first.",
+enterWord:"Enter a word.",
+enterOwner:"Enter the certificate owner name.",
+selectLanguage:"Select at least one certificate language.",
+registrationSuccess:"Account created. Check your email to confirm your address.",
+loginSuccess:"Successfully signed in.",
+recoverySent:"Password recovery email sent.",
+passwordChanged:"Password changed successfully.",
+passwordMismatch:"Passwords do not match.",
+passwordShort:"Password must contain at least 8 characters.",
+enterEmail:"Enter a valid email address.",
+orderCreated:"Order created. Complete payment to acquire the word.",
+listingSent:"Listing request sent.",
+noListings:"No active listings yet.",
+noHistory:"No history yet.",
+loadingError:"Could not load the latest site data.",
+marketUnavailable:"Secondary-market checkout is not enabled yet.",
+authError:"Authentication error.",
+logoutSuccess:"You have signed out.",
+certificatePending:"The certificate will be available after payment confirmation.",
+currentOwner:"OWNER",
+noCurrentWord:"NO WORD OWNED YET",
+enterWordId:"Enter the ID of your word.",
+resetInstructions:"Enter the email address associated with your account.",
+customizationOrder:"Customization order created. Complete payment to apply the change.",
+unknownError:"Something went wrong."
 },
+
 ru:{
-navBuy:"Купить",navCustomize:"Настроить",navMarket:"Рынок",navHistory:"История",account:"Аккаунт",
-eyebrow:"ЭКСПЕРИМЕНТ ЦИФРОВОЙ СОБСТВЕННОСТИ",hero:"Одно слово. Один владелец. До следующего. Маленькая часть интернета со своей историей.",
-currentlyOwned:"ТЕКУЩЕЕ СЛОВО",buyTitle:"Приобрести слово",buyNote:"Одно слово можно приобрести только один раз на первичном рынке.",
-chooseWord:"Выберите слово",wordLabel:"Ваше слово",ownerLabel:"Имя владельца в сертификате",
-certLanguages:"Языки сертификата",continue:"Продолжить",certificateNotice:"Сертификат подтверждает владение внутри ONE WORD, но не даёт исключительных юридических прав на слово в реальном мире.",
-priceInfo:"Информация о цене",nextWord:"Цена следующего слова",growth:"Рост цены",availability:"Доступность",once:"ОДИН РАЗ",priceNotice:"Цена фиксируется при создании заказа.",
-customTitle:"Настройка ONE WORD",customNote:"Одна общая цена для четырёх категорий. Одна настройка за покупку.",
-nextCustom:"Цена следующей кастомизации",sharedPrice:"Все четыре настройки используют один общий счётчик цены.",
-wordColor:"Цвет слова",wordColorDesc:"Изменить цвет центрального слова.",background:"Фон",backgroundDesc:"Изменить фон сайта.",
-wordFont:"Шрифт слова",wordFontDesc:"Выбрать шрифт центрального слова.",siteFont:"Шрифт сайта",siteFontDesc:"Выбрать шрифт интерфейса.",
-buySetting:"Купить настройку",customNotice:"Покупка меняет только выбранную категорию. Остальные настройки не изменяются.",
-marketTitle:"Рынок слов",marketNote:"Владельцы могут выставлять свои слова для следующих покупателей.",secondaryPrice:"Цена вторичного рынка",commission:"Комиссия сайта",
-sellerReceives:"Получает продавец",activeListings:"Активные объявления",myWords:"Мои слова",refreshWords:"Обновить мои слова",
-historyTitle:"История владения",certificateTitle:"Проверка сертификата",certificateId:"ID сертификата",lookup:"Найти сертификат",
-accountTitle:"Ваш аккаунт",accountDescription:"Войдите с помощью электронной почты.",sendLogin:"Отправить ссылку для входа"
+navBuy:"Приобрести",
+navCustomize:"Настроить",
+navMarket:"Рынок",
+navHistory:"История",
+account:"Аккаунт",
+eyebrow:"ЭКСПЕРИМЕНТ ЦИФРОВОЙ СОБСТВЕННОСТИ",
+heroText:"Одно слово. Один владелец. До следующего. Маленькая часть интернета со своей историей.",
+currentlyOwned:"ТЕКУЩЕЕ СЛОВО",
+acquireTitle:"Приобрести слово",
+acquireNote:"Одно слово можно приобрести только один раз на первичном рынке.",
+chooseWord:"ВЫБЕРИТЕ СЛОВО",
+wordLabel:"ВАШЕ СЛОВО",
+ownerLabel:"ИМЯ ВЛАДЕЛЬЦА В СЕРТИФИКАТЕ",
+certificateLanguages:"ЯЗЫКИ СЕРТИФИКАТА",
+continuePurchase:"ПРОДОЛЖИТЬ",
+certificateNotice:"Сертификат подтверждает владение внутри платформы ONE WORD. Он не предоставляет исключительных юридических прав на слово в реальном мире.",
+priceInformation:"ИНФОРМАЦИЯ О ЦЕНЕ",
+nextWordPrice:"Цена следующего слова",
+growthRate:"Рост цены",
+wordAvailability:"Доступность",
+oneTime:"ОДИН РАЗ",
+priceNotice:"Цена фиксируется при создании заказа. Последующее изменение цены не меняет уже созданный заказ.",
+customizeTitle:"Сделайте его своим",
+customizeNote:"Четыре настройки. Одна общая цена. Одна покупка меняет одну настройку.",
+wordColor:"Цвет слова",
+wordColorDesc:"Изменить цвет центрального слова.",
+background:"Фон",
+backgroundDesc:"Изменить цвет фона сайта.",
+wordFont:"Шрифт слова",
+wordFontDesc:"Выбрать шрифт центрального слова.",
+siteFont:"Шрифт сайта",
+siteFontDesc:"Выбрать шрифт интерфейса сайта.",
+purchaseSetting:"КУПИТЬ НАСТРОЙКУ",
+customRepeatNotice:"У всех четырёх категорий кастомизации одна общая последовательность цен. После каждой успешной покупки следующая цена увеличивается на 10%.",
+marketTitle:"Рынок слов",
+marketNote:"Владельцы могут выставлять свои слова для следующего владельца.",
+resalePrice:"Текущая цена перепродажи",
+platformFee:"Комиссия ONE WORD",
+sellerReceives:"Получает продавец",
+marketFeeNotice:"Цена перепродажи рассчитывается от актуальной цены первичного рынка. Итоговый платёж и комиссия определяются сервером.",
+activeListings:"АКТИВНЫЕ ОБЪЯВЛЕНИЯ",
+yourWord:"ВАШЕ СЛОВО",
+listingDescription:"Если у вас есть слово с действующим сертификатом, вы можете выставить его на перепродажу.",
+wordIdLabel:"ID СЛОВА",
+listWord:"ВЫСТАВИТЬ СЛОВО",
+listingNotice:"Объявление обрабатывается сервером. Право собственности должно быть подтверждено.",
+historyTitle:"История владения",
+historyNote:"Каждая передача становится частью истории слова.",
+accountTitle:"Ваш аккаунт",
+accountDescription:"Создайте аккаунт или войдите, чтобы управлять словами и сертификатами.",
+registerTab:"РЕГИСТРАЦИЯ",
+loginTab:"ВХОД",
+nameLabel:"ИМЯ",
+emailLabel:"ЭЛЕКТРОННАЯ ПОЧТА",
+passwordLabel:"ПАРОЛЬ",
+repeatPasswordLabel:"ПОВТОРИТЕ ПАРОЛЬ",
+createAccount:"СОЗДАТЬ АККАУНТ",
+signIn:"ВОЙТИ",
+forgotPassword:"Забыли пароль?",
+sendRecovery:"ОТПРАВИТЬ ПИСЬМО ДЛЯ ВОССТАНОВЛЕНИЯ",
+backToLogin:"Вернуться ко входу",
+newPasswordLabel:"НОВЫЙ ПАРОЛЬ",
+savePassword:"СОХРАНИТЬ НОВЫЙ ПАРОЛЬ",
+processing:"ОБРАБОТКА...",
+signedIn:"ВЫ ВОШЛИ",
+signOut:"ВЫЙТИ",
+authRequired:"Сначала войдите в аккаунт.",
+enterWord:"Введите слово.",
+enterOwner:"Введите имя владельца для сертификата.",
+selectLanguage:"Выберите хотя бы один язык сертификата.",
+registrationSuccess:"Аккаунт создан. Проверьте почту и подтвердите адрес.",
+loginSuccess:"Вы успешно вошли.",
+recoverySent:"Письмо для восстановления пароля отправлено.",
+passwordChanged:"Пароль успешно изменён.",
+passwordMismatch:"Пароли не совпадают.",
+passwordShort:"Пароль должен содержать не менее 8 символов.",
+enterEmail:"Введите корректный email.",
+orderCreated:"Заказ создан. Завершите оплату для приобретения слова.",
+listingSent:"Запрос на размещение объявления отправлен.",
+noListings:"Пока нет активных объявлений.",
+noHistory:"История пока пуста.",
+loadingError:"Не удалось загрузить актуальные данные сайта.",
+marketUnavailable:"Покупка на вторичном рынке пока не подключена.",
+authError:"Ошибка авторизации.",
+logoutSuccess:"Вы вышли из аккаунта.",
+certificatePending:"Сертификат будет доступен после подтверждения оплаты.",
+currentOwner:"ВЛАДЕЛЕЦ",
+noCurrentWord:"ПОКА НЕТ ПРИОБРЕТЁННОГО СЛОВА",
+enterWordId:"Введите ID вашего слова.",
+resetInstructions:"Введите email, связанный с аккаунтом.",
+customizationOrder:"Заказ на кастомизацию создан. Завершите оплату, чтобы применить изменение.",
+unknownError:"Произошла ошибка."
 },
+
 uk:{
-navBuy:"Придбати",navCustomize:"Налаштувати",navMarket:"Ринок",navHistory:"Історія",account:"Акаунт",
-eyebrow:"ЕКСПЕРИМЕНТ ЦИФРОВОЇ ВЛАСНОСТІ",hero:"Одне слово. Один власник. До наступного. Частина інтернету з власною історією.",
-currentlyOwned:"ПОТОЧНЕ СЛОВО",buyTitle:"Придбати слово",buyNote:"Одне слово можна придбати лише один раз на первинному ринку.",
-chooseWord:"Оберіть слово",wordLabel:"Ваше слово",ownerLabel:"Ім'я власника в сертифікаті",
-certLanguages:"Мови сертифіката",continue:"Продовжити",certificateNotice:"Сертифікат підтверджує володіння в межах ONE WORD, але не надає виключних юридичних прав на слово в реальному світі.",
-priceInfo:"Інформація про ціну",nextWord:"Ціна наступного слова",growth:"Зростання ціни",availability:"Доступність",once:"ОДИН РАЗ",priceNotice:"Ціна фіксується під час створення замовлення.",
-customTitle:"Налаштування ONE WORD",customNote:"Одна спільна ціна для чотирьох категорій. Одна зміна за покупку.",
-nextCustom:"Ціна наступного налаштування",sharedPrice:"Усі чотири налаштування використовують один лічильник ціни.",
-wordColor:"Колір слова",wordColorDesc:"Змінити колір центрального слова.",background:"Тло",backgroundDesc:"Змінити тло сайту.",
-wordFont:"Шрифт слова",wordFontDesc:"Обрати шрифт центрального слова.",siteFont:"Шрифт сайту",siteFontDesc:"Обрати шрифт інтерфейсу.",
-buySetting:"Придбати налаштування",customNotice:"Покупка змінює лише обрану категорію. Інші налаштування не змінюються.",
-marketTitle:"Ринок слів",marketNote:"Власники можуть виставляти свої слова для наступних покупців.",secondaryPrice:"Ціна вторинного ринку",commission:"Комісія сайту",
-sellerReceives:"Отримує продавець",activeListings:"Активні оголошення",myWords:"Мої слова",refreshWords:"Оновити мої слова",
-historyTitle:"Історія володіння",certificateTitle:"Перевірка сертифіката",certificateId:"ID сертифіката",lookup:"Знайти сертифікат",
-accountTitle:"Ваш акаунт",accountDescription:"Увійдіть за допомогою електронної пошти.",sendLogin:"Надіслати посилання для входу"
-},
-de:{
-navBuy:"Erwerben",navCustomize:"Anpassen",navMarket:"Markt",navHistory:"Verlauf",account:"Konto",
-eyebrow:"EIN EXPERIMENT DIGITALEN EIGENTUMS",hero:"Ein Wort. Ein Besitzer. Bis zum nächsten.",
-currentlyOwned:"AKTUELLER BESITZER",buyTitle:"Ein Wort erwerben",buyNote:"Jedes Wort kann nur einmal auf dem Primärmarkt erworben werden.",
-chooseWord:"Wort auswählen",wordLabel:"Dein Wort",ownerLabel:"Name auf dem Zertifikat",certLanguages:"Zertifikatsprachen",
-continue:"Weiter",certificateNotice:"Das Zertifikat bestätigt den Besitz innerhalb von ONE WORD.",
-priceInfo:"Preisinformationen",nextWord:"Nächster Wortpreis",growth:"Preissteigerung",availability:"Verfügbarkeit",once:"EINMAL",
-priceNotice:"Der Preis wird bei der Auftragserstellung festgelegt.",customTitle:"ONE WORD anpassen",
-customNote:"Ein gemeinsamer Preis für alle vier Kategorien.",nextCustom:"Nächster Anpassungspreis",
-sharedPrice:"Alle vier Einstellungen teilen sich einen Preiszähler.",wordColor:"Wortfarbe",wordColorDesc:"Farbe des Wortes ändern.",
-background:"Hintergrund",backgroundDesc:"Hintergrundfarbe ändern.",wordFont:"Wortschrift",wordFontDesc:"Schrift des Wortes auswählen.",
-siteFont:"Website-Schrift",siteFontDesc:"Schrift der Website auswählen.",buySetting:"Einstellung kaufen",
-customNotice:"Ein Kauf ändert nur die ausgewählte Kategorie.",marketTitle:"Wortmarkt",marketNote:"Besitzer können ihre Wörter weiterverkaufen.",
-secondaryPrice:"Sekundärmarktpreis",commission:"Plattformgebühr",sellerReceives:"Verkäufer erhält",activeListings:"Aktive Angebote",
-myWords:"Meine Wörter",refreshWords:"Aktualisieren",historyTitle:"Besitzverlauf",certificateTitle:"Zertifikat suchen",
-certificateId:"Zertifikat-ID",lookup:"Zertifikat finden",accountTitle:"Dein Konto",accountDescription:"Melde dich mit deiner E-Mail an.",sendLogin:"Anmeldelink senden"
-},
-fr:{
-navBuy:"Acquérir",navCustomize:"Personnaliser",navMarket:"Marché",navHistory:"Historique",account:"Compte",
-eyebrow:"UNE EXPÉRIENCE DE PROPRIÉTÉ NUMÉRIQUE",hero:"Un mot. Un propriétaire. Jusqu'au suivant.",
-currentlyOwned:"MOT ACTUEL",buyTitle:"Acquérir un mot",buyNote:"Un mot ne peut être acquis qu'une seule fois sur le marché primaire.",
-chooseWord:"Choisissez un mot",wordLabel:"Votre mot",ownerLabel:"Nom sur le certificat",certLanguages:"Langues du certificat",
-continue:"Continuer",certificateNotice:"Le certificat confirme la propriété au sein de ONE WORD.",
-priceInfo:"Informations sur le prix",nextWord:"Prix du prochain mot",growth:"Hausse du prix",availability:"Disponibilité",once:"UNE FOIS",
-priceNotice:"Le prix est fixé lors de la création de la commande.",customTitle:"Personnaliser ONE WORD",
-customNote:"Un prix commun pour les quatre catégories.",nextCustom:"Prix de la prochaine personnalisation",
-sharedPrice:"Les quatre réglages partagent le même compteur.",wordColor:"Couleur du mot",wordColorDesc:"Changer la couleur du mot.",
-background:"Arrière-plan",backgroundDesc:"Changer l'arrière-plan.",wordFont:"Police du mot",wordFontDesc:"Choisir la police du mot.",
-siteFont:"Police du site",siteFontDesc:"Choisir la police du site.",buySetting:"Acheter ce réglage",
-customNotice:"Un achat ne modifie que la catégorie choisie.",marketTitle:"Marché des mots",marketNote:"Les propriétaires peuvent revendre leurs mots.",
-secondaryPrice:"Prix secondaire",commission:"Commission du site",sellerReceives:"Le vendeur reçoit",activeListings:"Annonces actives",
-myWords:"Mes mots",refreshWords:"Actualiser",historyTitle:"Historique de propriété",certificateTitle:"Recherche de certificat",
-certificateId:"ID du certificat",lookup:"Trouver le certificat",accountTitle:"Votre compte",accountDescription:"Connectez-vous avec votre e-mail.",sendLogin:"Envoyer le lien"
-},
-es:{
-navBuy:"Adquirir",navCustomize:"Personalizar",navMarket:"Mercado",navHistory:"Historial",account:"Cuenta",
-eyebrow:"UN EXPERIMENTO DE PROPIEDAD DIGITAL",hero:"Una palabra. Un propietario. Hasta la siguiente.",
-currentlyOwned:"PALABRA ACTUAL",buyTitle:"Adquirir una palabra",buyNote:"Una palabra solo puede adquirirse una vez en el mercado primario.",
-chooseWord:"Elige tu palabra",wordLabel:"Tu palabra",ownerLabel:"Nombre en el certificado",certLanguages:"Idiomas del certificado",
-continue:"Continuar",certificateNotice:"El certificado confirma la propiedad dentro de ONE WORD.",
-priceInfo:"Información de precio",nextWord:"Precio de la próxima palabra",growth:"Crecimiento",availability:"Disponibilidad",once:"UNA VEZ",
-priceNotice:"El precio se fija al crear el pedido.",customTitle:"Personalizar ONE WORD",
-customNote:"Un precio compartido para las cuatro categorías.",nextCustom:"Precio de la próxima personalización",
-sharedPrice:"Las cuatro opciones comparten un contador de precio.",wordColor:"Color de palabra",wordColorDesc:"Cambiar el color de la palabra.",
-background:"Fondo",backgroundDesc:"Cambiar el fondo del sitio.",wordFont:"Fuente de palabra",wordFontDesc:"Elegir fuente de palabra.",
-siteFont:"Fuente del sitio",siteFontDesc:"Elegir fuente del sitio.",buySetting:"Comprar ajuste",
-customNotice:"Cada compra cambia solo la categoría seleccionada.",marketTitle:"Mercado de palabras",marketNote:"Los propietarios pueden revender sus palabras.",
-secondaryPrice:"Precio secundario",commission:"Comisión del sitio",sellerReceives:"El vendedor recibe",activeListings:"Anuncios activos",
-myWords:"Mis palabras",refreshWords:"Actualizar",historyTitle:"Historial de propiedad",certificateTitle:"Buscar certificado",
-certificateId:"ID del certificado",lookup:"Buscar certificado",accountTitle:"Tu cuenta",accountDescription:"Inicia sesión con tu correo.",sendLogin:"Enviar enlace"
-},
-pt:{
-navBuy:"Adquirir",navCustomize:"Personalizar",navMarket:"Mercado",navHistory:"Histórico",account:"Conta",
-eyebrow:"UM EXPERIMENTO DE PROPRIEDADE DIGITAL",hero:"Uma palavra. Um proprietário. Até à próxima.",
-currentlyOwned:"PALAVRA ATUAL",buyTitle:"Adquirir uma palavra",buyNote:"Uma palavra só pode ser adquirida uma vez no mercado primário.",
-chooseWord:"Escolha sua palavra",wordLabel:"Sua palavra",ownerLabel:"Nome no certificado",certLanguages:"Idiomas do certificado",
-continue:"Continuar",certificateNotice:"O certificado confirma a propriedade dentro da ONE WORD.",
-priceInfo:"Informações de preço",nextWord:"Preço da próxima palavra",growth:"Crescimento",availability:"Disponibilidade",once:"UMA VEZ",
-priceNotice:"O preço é fixado ao criar o pedido.",customTitle:"Personalizar ONE WORD",
-customNote:"Um preço compartilhado pelas quatro categorias.",nextCustom:"Preço da próxima personalização",
-sharedPrice:"As quatro configurações compartilham o mesmo contador.",wordColor:"Cor da palavra",wordColorDesc:"Alterar a cor da palavra.",
-background:"Fundo",backgroundDesc:"Alterar o fundo do site.",wordFont:"Fonte da palavra",wordFontDesc:"Escolher a fonte da palavra.",
-siteFont:"Fonte do site",siteFontDesc:"Escolher a fonte do site.",buySetting:"Comprar configuração",
-customNotice:"Cada compra altera apenas a categoria selecionada.",marketTitle:"Mercado de palavras",marketNote:"Os proprietários podem revender suas palavras.",
-secondaryPrice:"Preço secundário",commission:"Comissão do site",sellerReceives:"O vendedor recebe",activeListings:"Anúncios ativos",
-myWords:"Minhas palavras",refreshWords:"Atualizar",historyTitle:"Histórico de propriedade",certificateTitle:"Consultar certificado",
-certificateId:"ID do certificado",lookup:"Encontrar certificado",accountTitle:"Sua conta",accountDescription:"Entre com seu e-mail.",sendLogin:"Enviar link"
-},
-zh:{
-navBuy:"购买",navCustomize:"自定义",navMarket:"市场",navHistory:"历史",account:"账户",
-eyebrow:"数字所有权实验",hero:"一个词。一位拥有者。直到下一位。",
-currentlyOwned:"当前词语",buyTitle:"购买一个词",buyNote:"一个词在一级市场只能购买一次。",
-chooseWord:"选择词语",wordLabel:"你的词语",ownerLabel:"证书上的姓名",certLanguages:"证书语言",
-continue:"继续",certificateNotice:"证书仅确认您在 ONE WORD 平台内的所有权。",
-priceInfo:"价格信息",nextWord:"下一个词的价格",growth:"价格增长",availability:"可用性",once:"仅一次",
-priceNotice:"订单创建时锁定价格。",customTitle:"自定义 ONE WORD",
-customNote:"四个类别共用一个价格。每次购买只能更改一项。",nextCustom:"下一次自定义价格",
-sharedPrice:"四项设置共用一个价格计数器。",wordColor:"文字颜色",wordColorDesc:"更改中心词语颜色。",
-background:"背景",backgroundDesc:"更改网站背景。",wordFont:"文字字体",wordFontDesc:"选择中心词语字体。",
-siteFont:"网站字体",siteFontDesc:"选择网站界面字体。",buySetting:"购买设置",
-customNotice:"每次购买只更改所选类别。",marketTitle:"词语市场",marketNote:"拥有者可以转售自己的词语。",
-secondaryPrice:"二级市场价格",commission:"网站佣金",sellerReceives:"卖家所得",activeListings:"在售列表",
-myWords:"我的词语",refreshWords:"刷新",historyTitle:"所有权历史",certificateTitle:"证书查询",
-certificateId:"证书编号",lookup:"查找证书",accountTitle:"账户",accountDescription:"使用电子邮件登录。",sendLogin:"发送登录链接"
-},
-ja:{
-navBuy:"取得",navCustomize:"カスタマイズ",navMarket:"市場",navHistory:"履歴",account:"アカウント",
-eyebrow:"デジタル所有権の実験",hero:"ひとつの言葉。ひとりの所有者。次の人まで。",
-currentlyOwned:"現在の言葉",buyTitle:"言葉を取得",buyNote:"一次市場で同じ言葉を取得できるのは一度だけです。",
-chooseWord:"言葉を選ぶ",wordLabel:"あなたの言葉",ownerLabel:"証明書の所有者名",certLanguages:"証明書の言語",
-continue:"続行",certificateNotice:"証明書はONE WORD内での所有を確認するものです。",
-priceInfo:"価格情報",nextWord:"次の言葉の価格",growth:"価格上昇",availability:"利用可能性",once:"一度のみ",
-priceNotice:"注文作成時に価格が確定します。",customTitle:"ONE WORDをカスタマイズ",
-customNote:"4つのカテゴリーで共通価格。1回の購入につき1項目のみ変更できます。",
-nextCustom:"次のカスタマイズ価格",sharedPrice:"4つの設定は共通の価格カウンターを使用します。",
-wordColor:"文字色",wordColorDesc:"中央の言葉の色を変更。",background:"背景",backgroundDesc:"サイトの背景を変更。",
-wordFont:"文字フォント",wordFontDesc:"中央の言葉のフォントを選択。",siteFont:"サイトフォント",siteFontDesc:"サイトのフォントを選択。",
-buySetting:"設定を購入",customNotice:"購入ごとに選択したカテゴリーだけが変更されます。",
-marketTitle:"言葉の市場",marketNote:"所有者は言葉を再販売できます。",secondaryPrice:"二次市場価格",
-commission:"サイト手数料",sellerReceives:"販売者の受取額",activeListings:"出品中",myWords:"自分の言葉",
-refreshWords:"更新",historyTitle:"所有履歴",certificateTitle:"証明書検索",certificateId:"証明書ID",
-lookup:"証明書を検索",accountTitle:"アカウント",accountDescription:"メールでログインしてください。",sendLogin:"ログインリンクを送信"
-},
-hi:{
-navBuy:"प्राप्त करें",navCustomize:"अनुकूलित करें",navMarket:"बाज़ार",navHistory:"इतिहास",account:"खाता",
-eyebrow:"डिजिटल स्वामित्व प्रयोग",hero:"एक शब्द। एक मालिक। अगले व्यक्ति तक।",
-currentlyOwned:"वर्तमान शब्द",buyTitle:"एक शब्द प्राप्त करें",buyNote:"प्राथमिक बाज़ार में एक शब्द केवल एक बार खरीदा जा सकता है।",
-chooseWord:"अपना शब्द चुनें",wordLabel:"आपका शब्द",ownerLabel:"प्रमाणपत्र पर नाम",certLanguages:"प्रमाणपत्र की भाषाएँ",
-continue:"जारी रखें",certificateNotice:"प्रमाणपत्र ONE WORD प्लेटफ़ॉर्म के भीतर स्वामित्व की पुष्टि करता है।",
-priceInfo:"मूल्य जानकारी",nextWord:"अगले शब्द की कीमत",growth:"मूल्य वृद्धि",availability:"उपलब्धता",once:"एक बार",
-priceNotice:"ऑर्डर बनाते समय कीमत तय होती है।",customTitle:"ONE WORD अनुकूलित करें",
-customNote:"चारों श्रेणियों के लिए एक साझा कीमत। प्रत्येक खरीद में केवल एक बदलाव।",
-nextCustom:"अगले अनुकूलन की कीमत",sharedPrice:"चारों सेटिंग एक ही मूल्य काउंटर साझा करती हैं।",
-wordColor:"शब्द का रंग",wordColorDesc:"केंद्रीय शब्द का रंग बदलें।",background:"पृष्ठभूमि",backgroundDesc:"वेबसाइट की पृष्ठभूमि बदलें।",
-wordFont:"शब्द फ़ॉन्ट",wordFontDesc:"केंद्रीय शब्द का फ़ॉन्ट चुनें।",siteFont:"वेबसाइट फ़ॉन्ट",siteFontDesc:"वेबसाइट फ़ॉन्ट चुनें।",
-buySetting:"सेटिंग खरीदें",customNotice:"हर खरीद केवल चुनी हुई श्रेणी बदलती है।",
-marketTitle:"शब्द बाज़ार",marketNote:"मालिक अपने शब्द दोबारा बेच सकते हैं।",secondaryPrice:"द्वितीयक मूल्य",
-commission:"वेबसाइट कमीशन",sellerReceives:"विक्रेता को मिलेगा",activeListings:"सक्रिय सूची",myWords:"मेरे शब्द",
-refreshWords:"रीफ़्रेश करें",historyTitle:"स्वामित्व इतिहास",certificateTitle:"प्रमाणपत्र खोजें",
-certificateId:"प्रमाणपत्र ID",lookup:"प्रमाणपत्र खोजें",accountTitle:"आपका खाता",accountDescription:"ईमेल से साइन इन करें।",sendLogin:"लॉगिन लिंक भेजें"
-},
-ko:{
-navBuy:"구매",navCustomize:"사용자 지정",navMarket:"마켓",navHistory:"기록",account:"계정",
-eyebrow:"디지털 소유권 실험",hero:"하나의 단어. 한 명의 소유자. 다음 소유자까지.",
-currentlyOwned:"현재 단어",buyTitle:"단어 구매",buyNote:"하나의 단어는 1차 시장에서 한 번만 구매할 수 있습니다.",
-chooseWord:"단어 선택",wordLabel:"단어",ownerLabel:"인증서 소유자 이름",certLanguages:"인증서 언어",
-continue:"계속",certificateNotice:"인증서는 ONE WORD 플랫폼 내 소유권을 확인합니다.",
-priceInfo:"가격 정보",nextWord:"다음 단어 가격",growth:"가격 상승",availability:"이용 가능 여부",once:"한 번",
-priceNotice:"주문 생성 시 가격이 확정됩니다.",customTitle:"ONE WORD 사용자 지정",
-customNote:"네 가지 항목이 하나의 가격을 공유합니다. 구매당 한 항목만 변경됩니다.",
-nextCustom:"다음 사용자 지정 가격",sharedPrice:"네 가지 설정은 하나의 가격 카운터를 공유합니다.",
-wordColor:"단어 색상",wordColorDesc:"중앙 단어 색상을 변경합니다.",background:"배경",backgroundDesc:"웹사이트 배경을 변경합니다.",
-wordFont:"단어 글꼴",wordFontDesc:"중앙 단어 글꼴을 선택합니다.",siteFont:"사이트 글꼴",siteFontDesc:"웹사이트 글꼴을 선택합니다.",
-buySetting:"설정 구매",customNotice:"구매 시 선택한 항목만 변경됩니다.",
-marketTitle:"단어 마켓",marketNote:"소유자는 단어를 재판매할 수 있습니다.",secondaryPrice:"2차 시장 가격",
-commission:"사이트 수수료",sellerReceives:"판매자 수령액",activeListings:"판매 중인 목록",myWords:"내 단어",
-refreshWords:"새로고침",historyTitle:"소유 기록",certificateTitle:"인증서 조회",certificateId:"인증서 ID",
-lookup:"인증서 찾기",accountTitle:"계정",accountDescription:"이메일로 로그인하세요.",sendLogin:"로그인 링크 보내기"
+navBuy:"Придбати",navCustomize:"Налаштувати",navMarket:"Ринок",navHistory:"Історія",
+account:"Акаунт",eyebrow:"ЕКСПЕРИМЕНТ ЦИФРОВОЇ ВЛАСНОСТІ",
+heroText:"Одне слово. Один власник. До наступного. Маленька частина інтернету з власною історією.",
+currentlyOwned:"ПОТОЧНЕ СЛОВО",acquireTitle:"Придбати слово",
+acquireNote:"Одне слово можна придбати лише один раз на первинному ринку.",
+chooseWord:"ОБЕРІТЬ СЛОВО",wordLabel:"ВАШЕ СЛОВО",
+ownerLabel:"ІМ'Я ВЛАСНИКА В СЕРТИФІКАТІ",
+certificateLanguages:"МОВИ СЕРТИФІКАТА",continuePurchase:"ПРОДОВЖИТИ",
+certificateNotice:"Сертифікат підтверджує володіння в межах платформи ONE WORD.",
+priceInformation:"ІНФОРМАЦІЯ ПРО ЦІНУ",nextWordPrice:"Ціна наступного слова",
+growthRate:"Зростання ціни",wordAvailability:"Доступність",oneTime:"ОДИН РАЗ",
+priceNotice:"Ціна фіксується під час створення замовлення.",
+customizeTitle:"Зробіть його своїм",
+customizeNote:"Чотири налаштування. Одна спільна ціна. Одна покупка змінює одне налаштування.",
+wordColor:"Колір слова",wordColorDesc:"Змінити колір центрального слова.",
+background:"Тло",backgroundDesc:"Змінити колір тла сайту.",
+wordFont:"Шрифт слова",wordFontDesc:"Обрати шрифт центрального слова.",
+siteFont:"Шрифт сайту",siteFontDesc:"Обрати шрифт інтерфейсу сайту.",
+purchaseSetting:"ПРИДБАТИ НАЛАШТУВАННЯ",
+customRepeatNotice:"Усі чотири категорії мають одну спільну послідовність цін. Після кожної успішної покупки наступна ціна зростає на 10%.",
+marketTitle:"Ринок слів",marketNote:"Власники можуть виставляти свої слова для наступного власника.",
+resalePrice:"Поточна ціна перепродажу",platformFee:"Комісія ONE WORD",
+sellerReceives:"Отримує продавець",
+marketFeeNotice:"Ціна перепродажу розраховується від актуальної ціни первинного ринку.",
+activeListings:"АКТИВНІ ОГОЛОШЕННЯ",yourWord:"ВАШЕ СЛОВО",
+listingDescription:"Якщо ви маєте слово з чинним сертифікатом, ви можете виставити його на перепродаж.",
+wordIdLabel:"ID СЛОВА",listWord:"ВИСТАВИТИ СЛОВО",
+listingNotice:"Оголошення обробляється сервером.",
+historyTitle:"Історія володіння",historyNote:"Кожна передача стає частиною історії слова.",
+accountTitle:"Ваш акаунт",
+accountDescription:"Створіть акаунт або увійдіть, щоб керувати словами та сертифікатами.",
+registerTab:"РЕЄСТРАЦІЯ",loginTab:"ВХІД",nameLabel:"ІМ'Я",
+emailLabel:"ЕЛЕКТРОННА ПОШТА",passwordLabel:"ПАРОЛЬ",
+repeatPasswordLabel:"ПОВТОРІТЬ ПАРОЛЬ",createAccount:"СТВОРИТИ АКАУНТ",
+signIn:"УВІЙТИ",forgotPassword:"Забули пароль?",
+sendRecovery:"НАДІСЛАТИ ЛИСТ ДЛЯ ВІДНОВЛЕННЯ",
+backToLogin:"Повернутися до входу",newPasswordLabel:"НОВИЙ ПАРОЛЬ",
+savePassword:"ЗБЕРЕГТИ НОВИЙ ПАРОЛЬ",processing:"ОБРОБКА...",
+signedIn:"ВИ УВІЙШЛИ",signOut:"ВИЙТИ",
+authRequired:"Спочатку увійдіть в акаунт.",
+enterWord:"Введіть слово.",enterOwner:"Введіть ім'я власника для сертифіката.",
+selectLanguage:"Оберіть хоча б одну мову сертифіката.",
+registrationSuccess:"Акаунт створено. Перевірте пошту та підтвердіть адресу.",
+loginSuccess:"Ви успішно увійшли.",recoverySent:"Лист для відновлення пароля надіслано.",
+passwordChanged:"Пароль успішно змінено.",passwordMismatch:"Паролі не збігаються.",
+passwordShort:"Пароль має містити щонайменше 8 символів.",
+enterEmail:"Введіть коректну електронну адресу.",
+orderCreated:"Замовлення створено. Завершіть оплату.",
+listingSent:"Запит на розміщення оголошення надіслано.",
+noListings:"Поки немає активних оголошень.",noHistory:"Історія поки порожня.",
+loadingError:"Не вдалося завантажити актуальні дані.",
+marketUnavailable:"Покупка на вторинному ринку поки не підключена.",
+authError:"Помилка авторизації.",logoutSuccess:"Ви вийшли з акаунта.",
+certificatePending:"Сертифікат буде доступний після підтвердження оплати.",
+currentOwner:"ВЛАСНИК",noCurrentWord:"ПОКИ НЕМАЄ ПРИДБАНОГО СЛОВА",
+enterWordId:"Введіть ID вашого слова.",
+resetInstructions:"Введіть email, пов'язаний з акаунтом.",
+customizationOrder:"Замовлення на налаштування створено. Завершіть оплату.",
+unknownError:"Сталася помилка."
 }
+
 };
 
-function t(key){
-  return I18N[currentLanguage]?.[key] || I18N.en[key] || key;
+/*
+  Other language choices are available immediately.
+  Missing translations use the English fallback rather than
+  showing untranslated keys.
+*/
+
+const LANGUAGE_NAMES = {
+en:"English",ru:"Русский",uk:"Українська",
+de:"Deutsch",fr:"Français",es:"Español",
+pt:"Português",zh:"中文",ja:"日本語",
+hi:"हिन्दी",ko:"한국어"
+};
+
+function t(key) {
+  return I18N[currentLanguage]?.[key] ||
+         I18N.en[key] ||
+         key;
 }
 
-function applyLanguage(){
-  document.documentElement.lang=currentLanguage;
-  document.getElementById("languageSelect").value=currentLanguage;
-  document.querySelectorAll("[data-t]").forEach(el=>{
-    el.textContent=t(el.dataset.t);
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+
+  document.getElementById("languageSelect").value =
+    currentLanguage;
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    el.textContent = t(key);
   });
+
+  updateAccountButton();
+
   localStorage.setItem("ow_language",currentLanguage);
 }
 
-document.getElementById("languageSelect").addEventListener("change",e=>{
-  currentLanguage=e.target.value;
+document.getElementById("languageSelect")
+.addEventListener("change",event => {
+  currentLanguage = event.target.value;
   applyLanguage();
+  renderPublicState();
 });
-
 
 /* =========================================================
    HELPERS
    ========================================================= */
 
-function money(cents){
-  return new Intl.NumberFormat("en-US",{
-    style:"currency",currency:"USD"
-  }).format(Number(cents||0)/100);
-}
+function showMessage(message,isError=false) {
+  const el = document.getElementById("message");
 
-function normalizeWord(value){
-  return value.normalize("NFC").trim()
-    .replace(/\s+/g," ").toLocaleUpperCase();
-}
+  el.textContent = message;
+  el.classList.toggle("error",isError);
+  el.style.display = "block";
 
-function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#039;"
-  })[c]);
-}
-
-function showMessage(message){
-  const el=document.getElementById("message");
-  el.textContent=message;
-  el.style.display="block";
   clearTimeout(showMessage.timer);
-  showMessage.timer=setTimeout(()=>el.style.display="none",4500);
+
+  showMessage.timer = setTimeout(() => {
+    el.style.display = "none";
+  },5000);
 }
 
-function formatError(error){
-  return error?.message || String(error);
+function money(cents) {
+  const value = Number(cents || 0) / 100;
+
+  return new Intl.NumberFormat("en-US",{
+    style:"currency",
+    currency:"USD"
+  }).format(value);
 }
 
+function normalizeWord(value) {
+  return String(value || "")
+    .normalize("NFC")
+    .trim()
+    .replace(/\s+/g," ")
+    .toLocaleUpperCase();
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function setLoading(button,loading,originalText) {
+  if (!button) return;
+
+  button.disabled = loading;
+
+  if (loading) {
+    button.dataset.originalText =
+      button.textContent;
+    button.textContent = t("processing");
+  } else {
+    button.textContent =
+      originalText ||
+      button.dataset.originalText ||
+      button.textContent;
+  }
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function getCurrentWordText(word) {
+  if (!word) return null;
+
+  const translations = word.translations;
+
+  if (Array.isArray(translations)) {
+    const found =
+      translations.find(item =>
+        item.language === currentLanguage
+      ) ||
+      translations.find(item =>
+        item.language === "en"
+      ) ||
+      translations[0];
+
+    return found?.text || word.source_text || null;
+  }
+
+  if (translations && typeof translations === "object") {
+    return translations[currentLanguage] ||
+      translations.en ||
+      word.source_text ||
+      null;
+  }
+
+  return word.display_text ||
+    word.word ||
+    word.source_text ||
+    null;
+}
 
 /* =========================================================
-   AUTH
+   AUTHENTICATION UI
    ========================================================= */
 
-function openAuth(){
-  document.getElementById("authModal").style.display="flex";
-}
-function closeAuth(){
-  document.getElementById("authModal").style.display="none";
+const authModal =
+  document.getElementById("authModal");
+
+function openAuth(mode="register") {
+  authModal.classList.add("open");
+  showAuthMode(mode);
 }
 
-async function sendLogin(){
-  const email=document.getElementById("authEmail").value.trim();
-  const status=document.getElementById("authStatus");
+function closeAuth() {
+  authModal.classList.remove("open");
+}
 
-  if(!email || !email.includes("@")){
-    status.textContent="Enter a valid email.";
+function showAuthMode(mode) {
+  const panels = [
+    "registerPanel",
+    "loginPanel",
+    "recoveryPanel",
+    "newPasswordPanel"
+  ];
+
+  panels.forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  document.getElementById("registerTab")
+    .classList.remove("active");
+
+  document.getElementById("loginTab")
+    .classList.remove("active");
+
+  if (mode === "register") {
+    document.getElementById("registerPanel")
+      .classList.remove("hidden");
+
+    document.getElementById("registerTab")
+      .classList.add("active");
+  }
+
+  if (mode === "login") {
+    document.getElementById("loginPanel")
+      .classList.remove("hidden");
+
+    document.getElementById("loginTab")
+      .classList.add("active");
+  }
+
+  if (mode === "recovery") {
+    document.getElementById("recoveryPanel")
+      .classList.remove("hidden");
+  }
+
+  if (mode === "newPassword") {
+    document.getElementById("newPasswordPanel")
+      .classList.remove("hidden");
+  }
+
+  document.getElementById("authStatus").textContent = "";
+}
+
+function setAuthStatus(message,isError=false) {
+  const el = document.getElementById("authStatus");
+  el.textContent = message;
+  el.style.color = isError ? "#ff7777" : "#d9ff64";
+}
+
+document.getElementById("authClose")
+.addEventListener("click",closeAuth);
+
+authModal.addEventListener("click",event => {
+  if (event.target === authModal) closeAuth();
+});
+
+document.getElementById("accountButton")
+.addEventListener("click",async () => {
+  if (!currentUser) {
+    openAuth("register");
     return;
   }
 
-  status.textContent="Sending…";
+  const confirmed = confirm(
+    currentUser.email + "\n\n" + t("signOut") + "?"
+  );
 
-  const {error}=await supabaseClient.auth.signInWithOtp({
-    email,
-    options:{emailRedirectTo:window.location.origin}
-  });
+  if (!confirmed) return;
 
-  status.textContent=error
-    ? error.message
-    : "Login link sent. Check your email.";
-}
+  const {error} =
+    await supabaseClient.auth.signOut();
 
-async function refreshUser(){
-  const {data,error}=await supabaseClient.auth.getUser();
-  currentUser=error?null:data.user;
+  if (error) {
+    showMessage(error.message,true);
+    return;
+  }
+
+  currentUser = null;
+  currentSession = null;
+
   updateAccountButton();
+  showMessage(t("logoutSuccess"));
+});
+
+document.getElementById("registerTab")
+.addEventListener("click",() => showAuthMode("register"));
+
+document.getElementById("loginTab")
+.addEventListener("click",() => showAuthMode("login"));
+
+document.getElementById("forgotPasswordButton")
+.addEventListener("click",() => {
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  document.getElementById("recoveryEmail").value = email;
+
+  showAuthMode("recovery");
+});
+
+document.getElementById("backToLoginButton")
+.addEventListener("click",() => showAuthMode("login"));
+
+/* =========================================================
+   REGISTRATION
+   ========================================================= */
+
+async function registerUser() {
+  const name =
+    document.getElementById("authName").value.trim();
+
+  const email =
+    document.getElementById("authEmail").value.trim();
+
+  const password =
+    document.getElementById("authPassword").value;
+
+  const repeated =
+    document.getElementById("authPasswordRepeat").value;
+
+  const button =
+    document.getElementById("registerButton");
+
+  if (!name) {
+    setAuthStatus(t("enterOwner"),true);
+    return;
+  }
+
+  if (!isValidEmail(email)) {
+    setAuthStatus(t("enterEmail"),true);
+    return;
+  }
+
+  if (password.length < 8) {
+    setAuthStatus(t("passwordShort"),true);
+    return;
+  }
+
+  if (password !== repeated) {
+    setAuthStatus(t("passwordMismatch"),true);
+    return;
+  }
+
+  setLoading(button,true);
+
+  try {
+    const {data,error} =
+      await supabaseClient.auth.signUp({
+        email,
+        password,
+        options:{
+          data:{
+            display_name:name
+          },
+          emailRedirectTo:
+            window.location.origin
+        }
+      });
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentSession = data.session;
+      currentUser = data.user;
+
+      updateAccountButton();
+      closeAuth();
+
+      showMessage(t("registrationSuccess"));
+
+      await loadPublicState();
+    } else {
+      setAuthStatus(t("registrationSuccess"));
+    }
+
+  } catch(error) {
+    console.error(error);
+    setAuthStatus(error.message || t("unknownError"),true);
+  } finally {
+    setLoading(button,false,t("createAccount"));
+  }
 }
 
-function updateAccountButton(){
-  const b=document.getElementById("accountButton");
-  b.textContent=currentUser?.email || t("account");
-}
+document.getElementById("registerButton")
+.addEventListener("click",registerUser);
 
-supabaseClient.auth.onAuthStateChange((event,session)=>{
-  currentUser=session?.user || null;
-  updateAccountButton();
+/* =========================================================
+   LOGIN
+   ========================================================= */
 
-  if(event==="SIGNED_IN"){
+async function loginUser() {
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  const button =
+    document.getElementById("loginButton");
+
+  if (!isValidEmail(email)) {
+    setAuthStatus(t("enterEmail"),true);
+    return;
+  }
+
+  if (!password) {
+    setAuthStatus(t("passwordShort"),true);
+    return;
+  }
+
+  setLoading(button,true);
+
+  try {
+    const {data,error} =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    currentSession = data.session;
+    currentUser = data.user;
+
+    updateAccountButton();
     closeAuth();
-    showMessage("Signed in.");
-    loadMyWords();
+
+    showMessage(t("loginSuccess"));
+
+    await loadPublicState();
+
+  } catch(error) {
+    console.error(error);
+    setAuthStatus(error.message || t("authError"),true);
+  } finally {
+    setLoading(button,false,t("signIn"));
+  }
+}
+
+document.getElementById("loginButton")
+.addEventListener("click",loginUser);
+
+/* =========================================================
+   PASSWORD RECOVERY
+   ========================================================= */
+
+async function sendRecoveryEmail() {
+  const email =
+    document.getElementById("recoveryEmail").value.trim();
+
+  const button =
+    document.getElementById("sendRecoveryButton");
+
+  if (!isValidEmail(email)) {
+    setAuthStatus(t("enterEmail"),true);
+    return;
+  }
+
+  setLoading(button,true);
+
+  try {
+    const {error} =
+      await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo:window.location.origin
+        }
+      );
+
+    if (error) throw error;
+
+    setAuthStatus(t("recoverySent"));
+
+  } catch(error) {
+    console.error(error);
+    setAuthStatus(error.message || t("unknownError"),true);
+  } finally {
+    setLoading(button,false,t("sendRecovery"));
+  }
+}
+
+document.getElementById("sendRecoveryButton")
+.addEventListener("click",sendRecoveryEmail);
+
+/* =========================================================
+   SAVE NEW PASSWORD
+   ========================================================= */
+
+async function saveNewPassword() {
+  const password =
+    document.getElementById("newPassword").value;
+
+  const button =
+    document.getElementById("saveNewPasswordButton");
+
+  if (password.length < 8) {
+    setAuthStatus(t("passwordShort"),true);
+    return;
+  }
+
+  setLoading(button,true);
+
+  try {
+    const {error} =
+      await supabaseClient.auth.updateUser({
+        password
+      });
+
+    if (error) throw error;
+
+    recoveryMode = false;
+
+    setAuthStatus(t("passwordChanged"));
+
+    setTimeout(() => {
+      closeAuth();
+    },1800);
+
+  } catch(error) {
+    console.error(error);
+    setAuthStatus(error.message || t("unknownError"),true);
+  } finally {
+    setLoading(button,false,t("savePassword"));
+  }
+}
+
+document.getElementById("saveNewPasswordButton")
+.addEventListener("click",saveNewPassword);
+
+/* =========================================================
+   AUTH SESSION
+   ========================================================= */
+
+function updateAccountButton() {
+  const button =
+    document.getElementById("accountButton");
+
+  if (currentUser) {
+    button.textContent =
+      currentUser.email || t("signedIn");
+  } else {
+    button.textContent = t("account");
+  }
+}
+
+async function refreshUser() {
+  const {data,error} =
+    await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    currentUser = null;
+    currentSession = null;
+  } else {
+    currentSession = data.session || null;
+    currentUser = data.session?.user || null;
+  }
+
+  updateAccountButton();
+}
+
+supabaseClient.auth.onAuthStateChange((event,session) => {
+  currentSession = session || null;
+  currentUser = session?.user || null;
+
+  updateAccountButton();
+
+  if (event === "PASSWORD_RECOVERY") {
+    recoveryMode = true;
+    openAuth("newPassword");
+  }
+
+  if (event === "SIGNED_IN") {
+    closeAuth();
   }
 });
 
-
 /* =========================================================
-   PUBLIC STATE
+   PUBLIC WEBSITE STATE
    ========================================================= */
 
-async function loadState(){
-  const {data,error}=await supabaseClient.rpc("ow3_public_state");
+async function loadPublicState() {
+  const {data,error} =
+    await supabaseClient.rpc("ow2_public_state");
 
-  if(error){
-    console.error(error);
-    showMessage("Could not load site data: "+error.message);
+  if (error) {
+    console.error("Public state error:",error);
+    showMessage(t("loadingError"),true);
     return;
   }
 
-  currentState=data||{};
-  renderState();
+  currentState = data || {};
+
+  renderPublicState();
 }
 
-function renderState(){
-  const prices=currentState.prices||{};
-  const word=prices.word||{};
-  const custom=prices.customization||{};
-
-  document.getElementById("wordPrice").textContent=
-    money(word.next_price_cents??100);
-
-  document.getElementById("customPrice").textContent=
-    money(custom.next_price_cents??50);
-
-  const featured=currentState.current_word;
-
-  if(featured){
-    const translations=featured.translations||{};
-    const display=translations[currentLanguage] ||
-      translations.en || featured.text || "ONE WORD";
-
-    document.getElementById("featuredWord").textContent=display;
-    document.getElementById("featuredOwner").textContent=
-      featured.owner_name||"ONE WORD";
-  }
-
-  const settings=currentState.customization||{};
-  if(settings.wordColor){
-    document.getElementById("featuredWord").style.color=settings.wordColor;
-  }
-  if(settings.background){
-    document.body.style.background=settings.background;
-  }
-  if(settings.wordFont){
-    document.getElementById("featuredWord").style.fontFamily=settings.wordFont;
-  }
-  if(settings.siteFont){
-    document.body.style.fontFamily=settings.siteFont;
-  }
-
-  renderMarket(currentState.market||[]);
-  renderHistory(currentState.history||[]);
+function getPrices() {
+  return currentState?.prices ||
+         currentState?.category_prices ||
+         {};
 }
 
-function renderMarket(items){
-  const el=document.getElementById("marketListings");
+function getPriceCents(category,defaultValue) {
+  const prices = getPrices();
+  const item = prices[category];
 
-  if(!items.length){
-    el.textContent="No active listings.";
-    return;
-  }
+  if (typeof item === "number") return item;
+  if (typeof item === "string") return Number(item);
 
-  el.innerHTML=items.map(item=>{
-    const word=escapeHTML(
-      item.translations?.[currentLanguage] ||
-      item.translations?.en ||
-      item.source_text
+  if (item && typeof item === "object") {
+    return Number(
+      item.next_price_cents ??
+      item.price_cents ??
+      defaultValue
     );
+  }
+
+  return defaultValue;
+}
+
+/*
+  The four customization settings must share one price.
+
+  Preferred public-state fields:
+    customization_price_cents
+    prices.customization
+    prices.customization_price_cents
+
+  The category price fallback is used only for compatibility
+  with an older public-state response.
+*/
+
+function getSharedCustomizationPrice() {
+  const prices = getPrices();
+
+  const shared =
+    currentState?.customization_price_cents ??
+    currentState?.customization_price ??
+    prices.customization ??
+    prices.customization_price_cents;
+
+  if (shared !== undefined && shared !== null) {
+    if (typeof shared === "object") {
+      return Number(
+        shared.next_price_cents ??
+        shared.price_cents ??
+        50
+      );
+    }
+
+    return Number(shared);
+  }
+
+  const legacy =
+    prices.wordColor ??
+    prices.background ??
+    prices.wordFont ??
+    prices.siteFont;
+
+  if (typeof legacy === "object" && legacy !== null) {
+    return Number(
+      legacy.next_price_cents ??
+      legacy.price_cents ??
+      50
+    );
+  }
+
+  if (legacy !== undefined) {
+    return Number(legacy);
+  }
+
+  return 50;
+}
+
+function renderPublicState() {
+  if (!currentState) return;
+
+  const wordPrice =
+    getPriceCents("word",100);
+
+  const customizationPrice =
+    getSharedCustomizationPrice();
+
+  document.getElementById("wordPrice")
+    .textContent = money(wordPrice);
+
+  document.querySelectorAll(".customization-price")
+    .forEach(el => {
+      el.textContent = money(customizationPrice);
+    });
+
+  document.getElementById("resalePrice")
+    .textContent = money(Math.round(wordPrice * 0.90));
+
+  const featured =
+    currentState.current_word ||
+    currentState.featured_word ||
+    null;
+
+  if (featured) {
+    const text = getCurrentWordText(featured);
+
+    document.getElementById("featuredWord")
+      .textContent = text || "ONE WORD";
+
+    document.getElementById("featuredOwner")
+      .textContent =
+        featured.owner_name ||
+        featured.owner ||
+        "ONE WORD";
+  } else {
+    document.getElementById("featuredWord")
+      .textContent = "ONE WORD";
+
+    document.getElementById("featuredOwner")
+      .textContent = t("noCurrentWord");
+  }
+
+  applyCustomizationState();
+
+  renderListings(
+    currentState.market ||
+    currentState.listings ||
+    currentState.market_listings ||
+    []
+  );
+
+  renderHistory(
+    currentState.history ||
+    currentState.ownership_history ||
+    []
+  );
+}
+
+/* =========================================================
+   APPLY PAID CUSTOMIZATION
+   ========================================================= */
+
+function applyCustomizationState() {
+  const settings =
+    currentState?.customization || {};
+
+  const wordColor = settings.wordColor;
+  const background = settings.background;
+  const wordFont = settings.wordFont;
+  const siteFont = settings.siteFont;
+
+  if (wordColor) {
+    document.documentElement.style
+      .setProperty("--word-color",wordColor);
+
+    document.getElementById("wordColorInput").value =
+      wordColor;
+  }
+
+  if (background) {
+    document.documentElement.style
+      .setProperty("--bg",background);
+
+    document.body.style.backgroundColor = background;
+
+    document.getElementById("backgroundInput").value =
+      background;
+  }
+
+  if (wordFont) {
+    document.documentElement.style
+      .setProperty("--word-font",wordFont);
+
+    document.getElementById("wordFontInput").value =
+      wordFont;
+  }
+
+  if (siteFont) {
+    document.documentElement.style
+      .setProperty("--font",siteFont);
+
+    document.getElementById("siteFontInput").value =
+      siteFont;
+  }
+}
+
+/* =========================================================
+   MARKET LISTINGS
+   ========================================================= */
+
+function renderListings(listings) {
+  const container =
+    document.getElementById("marketListings");
+
+  if (!Array.isArray(listings) || !listings.length) {
+    container.textContent = t("noListings");
+    return;
+  }
+
+  container.innerHTML = listings.map(item => {
+    const word =
+      getCurrentWordText(item) ||
+      item.word ||
+      item.display_text ||
+      "—";
+
+    const owner =
+      item.owner_name || "—";
+
+    const price =
+      item.price_cents ??
+      item.current_price_cents ??
+      0;
+
+    const id =
+      item.id ||
+      item.listing_id ||
+      "";
+
     return `
-      <div class="item">
+      <div class="market-item">
         <div>
-          <strong>${word}</strong>
-          <small>${escapeHTML(item.owner_name||"")}</small>
+          <div class="market-word">
+            ${escapeHTML(word)}
+          </div>
+          <div class="market-meta">
+            ${escapeHTML(t("currentOwner"))}:
+            ${escapeHTML(owner)}
+          </div>
         </div>
+
         <div style="text-align:right">
-          <strong class="price">${money(item.price_cents)}</strong>
-          <button class="secondary" onclick="buyListing('${item.id}')">BUY</button>
+          <div class="market-price">
+            ${money(price)}
+          </div>
+
+          <button
+            class="secondary"
+            style="margin-top:8px"
+            type="button"
+            data-listing-id="${escapeHTML(id)}"
+          >
+            ${currentLanguage === "ru" ? "КУПИТЬ" : "ACQUIRE"}
+          </button>
         </div>
-      </div>`;
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll("[data-listing-id]")
+    .forEach(button => {
+      button.addEventListener("click",() => {
+        buyListing(button.dataset.listingId);
+      });
+    });
+}
+
+/* =========================================================
+   OWNERSHIP HISTORY
+   ========================================================= */
+
+function renderHistory(history) {
+  const container =
+    document.getElementById("historyList");
+
+  if (!Array.isArray(history) || !history.length) {
+    container.innerHTML =
+      `<div class="muted">${escapeHTML(t("noHistory"))}</div>`;
+    return;
+  }
+
+  container.innerHTML = history.map(item => {
+    const word =
+      item.display_value ||
+      item.word ||
+      item.display_text ||
+      "—";
+
+    const owner =
+      item.owner_name || "—";
+
+    const date = item.created_at
+      ? new Date(item.created_at).toLocaleDateString()
+      : "";
+
+    return `
+      <div class="history-item">
+        <div>
+          <strong>${escapeHTML(word)}</strong>
+          <small>${escapeHTML(owner)}</small>
+        </div>
+        <div class="muted">${escapeHTML(date)}</div>
+      </div>
+    `;
   }).join("");
 }
 
-function renderHistory(items){
-  const el=document.getElementById("historyList");
-
-  if(!items.length){
-    el.textContent="No history yet.";
-    return;
-  }
-
-  el.innerHTML=items.map(item=>`
-    <div class="history-item">
-      <div>
-        <strong>${escapeHTML(item.display_value)}</strong>
-        <div class="muted">${escapeHTML(item.owner_name||"")}</div>
-      </div>
-      <div class="muted">${new Date(item.created_at).toLocaleDateString()}</div>
-    </div>
-  `).join("");
-}
-
-
-/* =========================================================
-   PAYMENT CHECKOUT
-   Requires a deployed Edge Function:
-   ow3-create-checkout
-   It must validate the pending order and create a payment.
-   ========================================================= */
-
-async function checkout(orderId){
-  const {data,error}=await supabaseClient.functions.invoke(
-    "ow3-create-checkout",
-    {body:{order_id:orderId}}
-  );
-
-  if(error){
-    showMessage("Order created, but checkout is not configured: "+error.message);
-    return;
-  }
-
-  if(data?.checkout_url){
-    window.location.href=data.checkout_url;
-    return;
-  }
-
-  showMessage("Checkout function did not return a payment URL.");
-}
-
-
 /* =========================================================
    PRIMARY WORD PURCHASE
-   Requires Edge Function:
-   ow3-translate-and-create-word-order
-   It must translate into 11 languages, validate aliases,
-   then call ow3_create_word_order with service-role access.
    ========================================================= */
 
-async function buyWord(){
-  if(!currentUser){
-    openAuth();
-    showMessage("Sign in first.");
+async function requestWordPurchase() {
+  if (!currentUser) {
+    openAuth("register");
+    showMessage(t("authRequired"),true);
     return;
   }
 
-  const word=normalizeWord(document.getElementById("wordInput").value);
-  const owner=document.getElementById("ownerName").value.trim();
-
-  if(!word){
-    showMessage("Enter a word.");
-    return;
-  }
-
-  if(!owner){
-    showMessage("Enter the certificate owner name.");
-    return;
-  }
-
-  const languages=[
-    ...document.querySelectorAll("#certificateLanguages input:checked")
-  ].map(x=>x.value);
-
-  if(!languages.length){
-    showMessage("Select at least one certificate language.");
-    return;
-  }
-
-  const button=document.getElementById("buyWordButton");
-  button.disabled=true;
-  button.textContent="PROCESSING…";
-
-  try{
-    const {data,error}=await supabaseClient.functions.invoke(
-      "ow3-translate-and-create-word-order",
-      {
-        body:{
-          word,
-          owner_name:owner,
-          certificate_languages:languages,
-          source_language:currentLanguage
-        }
-      }
+  const word =
+    normalizeWord(
+      document.getElementById("wordInput").value
     );
 
-    if(error)throw error;
+  const owner =
+    document.getElementById("ownerName").value.trim();
 
-    if(!data?.order_id){
-      throw new Error(data?.message||"No order returned.");
+  const button =
+    document.getElementById("buyWordButton");
+
+  if (!word) {
+    showMessage(t("enterWord"),true);
+    document.getElementById("wordInput").focus();
+    return;
+  }
+
+  if (!owner) {
+    showMessage(t("enterOwner"),true);
+    document.getElementById("ownerName").focus();
+    return;
+  }
+
+  const certificateLanguages = [
+    ...document.querySelectorAll(
+      "#certificateLanguages input:checked"
+    )
+  ].map(el => el.value);
+
+  if (!certificateLanguages.length) {
+    showMessage(t("selectLanguage"),true);
+    return;
+  }
+
+  setLoading(button,true);
+
+  try {
+    const {data,error} =
+      await supabaseClient.functions.invoke(
+        "ow-translate-word",
+        {
+          body:{
+            word,
+            owner_name:owner,
+            certificate_languages:certificateLanguages,
+            interface_language:currentLanguage
+          }
+        }
+      );
+
+    if (error) throw error;
+
+    if (data?.checkout_url) {
+      window.location.href = data.checkout_url;
+      return;
     }
 
-    await checkout(data.order_id);
+    if (data?.order_id || data?.order) {
+      showMessage(
+        data.message || t("orderCreated")
+      );
+    } else {
+      throw new Error(
+        data?.message || t("unknownError")
+      );
+    }
 
-  }catch(error){
-    showMessage(formatError(error));
-  }finally{
-    button.disabled=false;
-    button.textContent=t("continue");
+  } catch(error) {
+    console.error(error);
+    showMessage(error.message || t("unknownError"),true);
+  } finally {
+    setLoading(button,false,t("continuePurchase"));
   }
 }
 
+document.getElementById("buyWordButton")
+.addEventListener("click",requestWordPurchase);
 
 /* =========================================================
    CUSTOMIZATION PURCHASE
-   Shared customization price is handled by SQL.
    ========================================================= */
 
-function customizationValue(category){
-  const ids={
+function getCustomizationValue(category) {
+  const ids = {
     wordColor:"wordColorInput",
     background:"backgroundInput",
     wordFont:"wordFontInput",
     siteFont:"siteFontInput"
   };
+
   return document.getElementById(ids[category]).value;
 }
 
-async function buyCustomization(category){
-  if(!currentUser){
-    openAuth();
-    showMessage("Sign in first.");
+async function requestCustomization(category,button) {
+  if (!currentUser) {
+    openAuth("register");
+    showMessage(t("authRequired"),true);
     return;
   }
 
-  const value=customizationValue(category);
+  const value = getCustomizationValue(category);
 
-  try{
-    const {data,error}=await supabaseClient.rpc(
-      "ow3_create_customization_order",
-      {
-        p_category:category,
-        p_value:value
-      }
-    );
+  setLoading(button,true);
 
-    if(error)throw error;
+  try {
+    const {data,error} =
+      await supabaseClient.functions.invoke(
+        "ow-create-customization-order",
+        {
+          body:{
+            category,
+            value,
+            interface_language:currentLanguage
+          }
+        }
+      );
 
-    await checkout(data.order_id);
+    if (error) throw error;
 
-  }catch(error){
-    showMessage(formatError(error));
+    if (data?.checkout_url) {
+      window.location.href = data.checkout_url;
+      return;
+    }
+
+    if (data?.order_id || data?.order) {
+      showMessage(
+        data.message || t("customizationOrder")
+      );
+    } else {
+      throw new Error(
+        data?.message || t("unknownError")
+      );
+    }
+
+  } catch(error) {
+    console.error(error);
+    showMessage(error.message || t("unknownError"),true);
+  } finally {
+    setLoading(button,false,t("purchaseSetting"));
   }
 }
 
+document.querySelectorAll(".customization-button")
+.forEach(button => {
+  button.addEventListener("click",() => {
+    requestCustomization(
+      button.dataset.category,
+      button
+    );
+  });
+});
+
+/* =========================================================
+   SECONDARY MARKET LISTING
+   ========================================================= */
+
+async function listOwnedWord() {
+  if (!currentUser) {
+    openAuth("register");
+    showMessage(t("authRequired"),true);
+    return;
+  }
+
+  const wordId =
+    document.getElementById("listingWordId").value.trim();
+
+  const button =
+    document.getElementById("listWordButton");
+
+  if (!wordId) {
+    showMessage(t("enterWordId"),true);
+    return;
+  }
+
+  setLoading(button,true);
+
+  try {
+    const {data,error} =
+      await supabaseClient.functions.invoke(
+        "ow-create-market-listing",
+        {
+          body:{
+            word_id:wordId
+          }
+        }
+      );
+
+    if (error) throw error;
+
+    showMessage(
+      data?.message || t("listingSent")
+    );
+
+    await loadPublicState();
+
+  } catch(error) {
+    console.error(error);
+    showMessage(error.message || t("unknownError"),true);
+  } finally {
+    setLoading(button,false,t("listWord"));
+  }
+}
+
+document.getElementById("listWordButton")
+.addEventListener("click",listOwnedWord);
 
 /* =========================================================
    SECONDARY MARKET PURCHASE
    ========================================================= */
 
-async function buyListing(listingId){
-  if(!currentUser){
-    openAuth();
-    showMessage("Sign in first.");
+async function buyListing(listingId) {
+  if (!currentUser) {
+    openAuth("register");
+    showMessage(t("authRequired"),true);
     return;
   }
 
-  try{
-    const {data,error}=await supabaseClient.rpc(
-      "ow3_create_secondary_order",
-      {p_listing_id:listingId}
-    );
-
-    if(error)throw error;
-
-    await checkout(data.order_id);
-
-  }catch(error){
-    showMessage(formatError(error));
+  if (!listingId) {
+    showMessage(t("unknownError"),true);
+    return;
   }
-}
 
+  /*
+    Deliberately no fake purchase.
+
+    A secure secondary-market Edge Function must:
+    - lock the listing against simultaneous purchases;
+    - check the current owner;
+    - calculate 90% from the current primary word price
+      at the moment of sale;
+    - calculate the additional 10% platform commission;
+    - create and process the payment;
+    - transfer ownership atomically;
+    - deactivate the previous certificate;
+    - issue the new owner's certificate;
+    - record the transaction in history.
+
+    The exact Edge Function name is not assumed here
+    because it has not been verified.
+  */
+
+  showMessage(t("marketUnavailable"),true);
+}
 
 /* =========================================================
-   MY WORDS AND LISTING
+   LOCAL PREVIEW
    ========================================================= */
 
-async function loadMyWords(){
-  if(!currentUser){
-    document.getElementById("myWords").textContent="Sign in to view your words.";
-    return;
-  }
+/*
+  Preview is visual only.
+  It does not save or apply a paid customization.
+*/
 
-  const {data,error}=await supabaseClient.rpc("ow3_my_words");
+document.getElementById("wordColorInput")
+.addEventListener("input",event => {
+  document.getElementById("featuredWord")
+    .style.color = event.target.value;
+});
 
-  if(error){
-    showMessage(error.message);
-    return;
-  }
+document.getElementById("backgroundInput")
+.addEventListener("input",event => {
+  document.body.style.backgroundColor =
+    event.target.value;
+});
 
-  const el=document.getElementById("myWords");
+document.getElementById("wordFontInput")
+.addEventListener("change",event => {
+  document.getElementById("featuredWord")
+    .style.fontFamily = event.target.value;
+});
 
-  if(!data?.length){
-    el.textContent="You do not own any words yet.";
-    return;
-  }
-
-  el.innerHTML=data.map(item=>`
-    <div class="item">
-      <div>
-        <strong>${escapeHTML(item.source_text)}</strong>
-        <small>${escapeHTML(item.id)}</small>
-      </div>
-      <button class="secondary" onclick="listWord('${item.id}')">LIST</button>
-    </div>
-  `).join("");
-}
-
-async function listWord(wordId){
-  try{
-    const {data,error}=await supabaseClient.rpc(
-      "ow3_list_word",
-      {p_word_id:wordId}
-    );
-
-    if(error)throw error;
-
-    showMessage("Listing created.");
-    await loadState();
-
-  }catch(error){
-    showMessage(formatError(error));
-  }
-}
-
-
-/* =========================================================
-   CERTIFICATE LOOKUP
-   ========================================================= */
-
-async function lookupCertificate(){
-  const id=document.getElementById("certificateId").value.trim();
-  const box=document.getElementById("certificateResult");
-
-  if(!id){
-    showMessage("Enter a certificate ID.");
-    return;
-  }
-
-  const {data,error}=await supabaseClient.rpc(
-    "ow3_get_certificate",
-    {p_certificate_id:id}
-  );
-
-  box.style.display="block";
-
-  if(error || !data){
-    box.textContent="Certificate not found.";
-    return;
-  }
-
-  box.innerHTML=`
-    <strong>${escapeHTML(data.word)}</strong><br>
-    Owner: ${escapeHTML(data.owner_name)}<br>
-    Status: ${data.active?"ACTIVE":"INACTIVE"}<br>
-    Certificate: ${escapeHTML(data.certificate_id)}
-  `;
-}
-
+document.getElementById("siteFontInput")
+.addEventListener("change",event => {
+  document.body.style.fontFamily =
+    event.target.value;
+});
 
 /* =========================================================
    INITIALIZATION
    ========================================================= */
 
-async function init(){
+async function initialize() {
   applyLanguage();
+
   await refreshUser();
-  await loadState();
-  await loadMyWords();
+
+  await loadPublicState();
+
+  const params =
+    new URLSearchParams(window.location.search);
+
+  if (params.get("type") === "recovery") {
+    recoveryMode = true;
+    openAuth("newPassword");
+  }
 }
 
-document.getElementById("languageSelect").addEventListener("change",e=>{
-  currentLanguage=e.target.value;
-  applyLanguage();
-  renderState();
-});
+initialize();
 
-init();
 </script>
+
 </body>
 </html>
