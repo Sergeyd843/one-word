@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -447,7 +448,6 @@ footer {
   h1 { letter-spacing:-4px; }
   .main-word { min-height:170px; }
 }
-
 </style>
 </head>
 
@@ -872,8 +872,7 @@ status:"СТАТУС",date:"ДАТА",wordId:"ID СЛОВА"
 }
 };
 
-/* Other eight languages are provided below with complete key fallback.
-   Missing individual labels use English until their translations are expanded. */
+/* Other eight languages use English fallback for untranslated labels. */
 
 I18N.de = {...I18N.en,
 navBuy:"Erwerben",navCustomize:"Anpassen",navMarket:"Markt",navHistory:"Verlauf",
@@ -955,9 +954,17 @@ function escapeHTML(value) {
 }
 
 function money(cents) {
+  const amount = Number(cents);
+
+  if (!Number.isFinite(amount)) {
+    console.error("Invalid price value:", cents);
+    return "—";
+  }
+
   return new Intl.NumberFormat(currentLanguage,{
-    style:"currency",currency:"USD"
-  }).format(Number(cents || 0)/100);
+    style:"currency",
+    currency:"USD"
+  }).format(amount / 100);
 }
 
 function showMessage(message,isError=false) {
@@ -1005,7 +1012,9 @@ function normalizeWord(value) {
 
 function getWordText(word) {
   if (!word) return "ONE WORD";
+
   const translations=word.translations || {};
+
   return translations[currentLanguage] ||
          translations.en ||
          word.source_text ||
@@ -1050,7 +1059,8 @@ async function registerUser() {
   }
 
   const {data,error}=await supabaseClient.auth.signUp({
-    email,password,
+    email,
+    password,
     options:{data:{display_name:name}}
   });
 
@@ -1082,11 +1092,15 @@ async function loginUser() {
 
 async function logoutUser() {
   const {error}=await supabaseClient.auth.signOut();
+
   if (error) return showMessage(error.message,true);
+
   currentUser=null;
   updateAccountButton();
   closeAuth();
   showMessage(t("signedOut"));
+
+  $("myCertificates").textContent=t("authRequired");
 }
 
 $("registerButton").addEventListener("click",registerUser);
@@ -1095,8 +1109,8 @@ $("logoutButton").addEventListener("click",logoutUser);
 
 function updateAccountButton() {
   $("accountButton").textContent=currentUser
-    ? (currentUser.email || t("account"))
-    : t("account");
+    ? (currentUser.email || "Account")
+    : "Account";
 }
 
 async function refreshUser() {
@@ -1118,7 +1132,7 @@ async function loadPublicState() {
   const {data,error}=await supabaseClient.rpc("ow3_public_state");
 
   if (error) {
-    console.error(error);
+    console.error("ow3_public_state error:",error);
     showMessage(t("error"),true);
     return;
   }
@@ -1132,8 +1146,23 @@ function renderPublicState() {
   if (!currentState) return;
 
   const prices=currentState.prices || {};
-  const wordPrice=Number(prices.word || 100);
-  const customPrice=Number(prices.customization || 50);
+
+  /*
+    IMPORTANT:
+    ow3_public_state returns price objects, not plain numbers.
+
+    Correct response structure:
+    prices.word.next_price_cents
+    prices.customization.next_price_cents
+  */
+
+  const wordPrice=Number(
+    prices.word?.next_price_cents ?? 100
+  );
+
+  const customPrice=Number(
+    prices.customization?.next_price_cents ?? 50
+  );
 
   $("wordPrice").textContent=money(wordPrice);
 
@@ -1141,7 +1170,9 @@ function renderPublicState() {
     el.textContent=money(customPrice);
   });
 
-  $("resalePrice").textContent=money(Math.round(wordPrice*0.90));
+  $("resalePrice").textContent=money(
+    Math.round(wordPrice*0.90)
+  );
 
   const word=currentState.current_word;
 
@@ -1197,7 +1228,9 @@ function renderListings(listings) {
   `).join("");
 
   el.querySelectorAll("[data-buy-listing]").forEach(button=>{
-    button.addEventListener("click",()=>buyListing(button.dataset.buyListing,button));
+    button.addEventListener("click",()=>{
+      buyListing(button.dataset.buyListing,button);
+    });
   });
 }
 
@@ -1256,6 +1289,7 @@ async function requestWordPurchase() {
     );
 
     if (error) throw error;
+
     if (!data?.checkout_url) {
       throw new Error(data?.message || "Payment checkout is not configured.");
     }
@@ -1283,6 +1317,7 @@ function getCustomizationValue(category) {
     wordFont:"wordFontInput",
     siteFont:"siteFontInput"
   };
+
   return $(fields[category]).value;
 }
 
@@ -1305,6 +1340,7 @@ async function requestCustomization(category,button) {
     );
 
     if (error) throw error;
+
     if (!data?.checkout_url) {
       throw new Error(data?.message || "Payment checkout is not configured.");
     }
@@ -1325,7 +1361,7 @@ document.querySelectorAll(".customization-button").forEach(button=>{
   });
 });
 
-/* Visual preview only; these changes are not saved until paid. */
+/* Visual preview only; changes are not saved until paid. */
 
 $("wordColorInput").addEventListener("input",e=>{
   $("featuredWord").style.color=e.target.value;
@@ -1354,6 +1390,7 @@ async function listOwnedWord() {
   }
 
   const wordId=$("listingWordId").value.trim();
+
   if (!wordId) return showMessage(t("wordId"),true);
 
   const button=$("listWordButton");
@@ -1366,6 +1403,7 @@ async function listOwnedWord() {
     );
 
     if (error) throw error;
+
     showMessage(data?.message || t("listingCreated"));
     await loadPublicState();
 
@@ -1396,6 +1434,7 @@ async function buyListing(listingId,button) {
     );
 
     if (error) throw error;
+
     if (!data?.checkout_url) {
       throw new Error(data?.message || "Secondary checkout is unavailable.");
     }
@@ -1447,6 +1486,7 @@ async function loadMyCertificates() {
 
 async function verifyCertificate() {
   const id=$("verifyCertificateId").value.trim();
+
   if (!id) return;
 
   const {data,error}=await supabaseClient.rpc(
@@ -1479,6 +1519,10 @@ async function verifyCertificate() {
 }
 
 $("verifyCertificateButton").addEventListener("click",verifyCertificate);
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
 
 async function initialize() {
   applyLanguage();
