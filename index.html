@@ -497,8 +497,7 @@ footer {
   text-align:center;
 }
 
-#message {
-  display:none;
+#message {  display:none;
   position:fixed;
   z-index:1000;
   left:50%;
@@ -1087,9 +1086,7 @@ footer {
     <h3 data-i18n="certificateDetails">Certificate details</h3>
     <div id="certificateDetails" class="certificate-details"></div>
   </div>
-</div>
-
-<script>
+</div><script>
 /* =========================================================
    ONE WORD 3.0 — CONFIGURATION
    ========================================================= */
@@ -1895,9 +1892,7 @@ function getCurrentWordText(word) {
            word.source_text ||
            word.word ||
            null;
-  }
-
-  return word.display_text ||
+  }  return word.display_text ||
          word.source_text ||
          word.word ||
          null;
@@ -1955,11 +1950,181 @@ document.getElementById("languageSelect")
 
 
 /* =========================================================
-   AUTHENTICATION MODAL
+   AUTHENTICATION — OTP SUPPORT
    ========================================================= */
 
 const authModal =
   document.getElementById("authModal");
+
+let pendingSignupEmail = "";
+
+const AUTH_TEXT = {
+  en:{
+    otpTitle:"VERIFY YOUR EMAIL",
+    otpDescription:"Enter the 6-digit code sent to your email address.",
+    otpLabel:"EMAIL VERIFICATION CODE",
+    verify:"VERIFY EMAIL",
+    resend:"RESEND CODE",
+    back:"BACK TO REGISTRATION",
+    codeSent:"A verification code has been sent to your email.",
+    codeRequired:"Enter the 6-digit code.",
+    codeInvalid:"The code must contain exactly 6 digits.",
+    codeVerified:"Email successfully verified.",
+    codeResent:"A new verification code has been sent.",
+    emailUnconfirmed:"Your email address is not confirmed. Enter the verification code or request a new one.",
+    otpMissingEmail:"Registration email is missing. Please register again."
+  },
+  ru:{
+    otpTitle:"ПОДТВЕРЖДЕНИЕ ПОЧТЫ",
+    otpDescription:"Введите шестизначный код, отправленный на вашу электронную почту.",
+    otpLabel:"КОД ПОДТВЕРЖДЕНИЯ",
+    verify:"ПОДТВЕРДИТЬ ПОЧТУ",
+    resend:"ОТПРАВИТЬ КОД ПОВТОРНО",
+    back:"НАЗАД К РЕГИСТРАЦИИ",
+    codeSent:"Код подтверждения отправлен на вашу почту.",
+    codeRequired:"Введите шестизначный код.",
+    codeInvalid:"Код должен состоять ровно из 6 цифр.",
+    codeVerified:"Электронная почта успешно подтверждена.",
+    codeResent:"Новый код подтверждения отправлен.",
+    emailUnconfirmed:"Электронная почта ещё не подтверждена. Введите код или запросите новый.",
+    otpMissingEmail:"Email регистрации не найден. Пожалуйста, зарегистрируйтесь заново."
+  },
+  uk:{
+    otpTitle:"ПІДТВЕРДЖЕННЯ ПОШТИ",
+    otpDescription:"Введіть шестизначний код, надісланий на вашу електронну пошту.",
+    otpLabel:"КОД ПІДТВЕРДЖЕННЯ",
+    verify:"ПІДТВЕРДИТИ ПОШТУ",
+    resend:"НАДІСЛАТИ КОД ПОВТОРНО",
+    back:"НАЗАД ДО РЕЄСТРАЦІЇ",
+    codeSent:"Код підтвердження надіслано на вашу пошту.",
+    codeRequired:"Введіть шестизначний код.",
+    codeInvalid:"Код має складатися рівно з 6 цифр.",
+    codeVerified:"Електронну пошту успішно підтверджено.",
+    codeResent:"Новий код підтвердження надіслано.",
+    emailUnconfirmed:"Електронну пошту ще не підтверджено. Введіть код або запросіть новий.",
+    otpMissingEmail:"Email реєстрації не знайдено. Будь ласка, зареєструйтеся знову."
+  }
+};
+
+function authText(key) {
+  return AUTH_TEXT[currentLanguage]?.[key] ||
+         AUTH_TEXT.en[key] ||
+         key;
+}
+
+
+/* =========================================================
+   CREATE OTP PANEL
+   ========================================================= */
+
+function ensureOtpPanel() {
+  if (document.getElementById("otpPanel")) {
+    return;
+  }
+
+  const panel = document.createElement("div");
+
+  panel.id = "otpPanel";
+  panel.className = "hidden";
+
+  panel.innerHTML = `
+    <h3 id="otpTitle"
+        style="font-size:19px;margin:20px 0 10px">
+    </h3>
+
+    <p id="otpDescription"
+       class="modal-description">
+    </p>
+
+    <div class="field">
+      <label class="field-label"
+             id="otpLabel"
+             for="otpCode">
+      </label>
+
+      <input
+        id="otpCode"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        pattern="[0-9]{6}"
+        placeholder="000000"
+        aria-label="6-digit verification code"
+      >
+    </div>
+
+    <button
+      class="primary full"
+      id="verifyOtpButton"
+      type="button">
+    </button>
+
+    <button
+      class="secondary full"
+      id="resendOtpButton"
+      type="button"
+      style="margin-top:10px">
+    </button>
+
+    <button
+      class="ghost full"
+      id="backFromOtpButton"
+      type="button"
+      style="margin-top:10px">
+    </button>
+  `;
+
+  const status = document.getElementById("authStatus");
+
+  status.parentNode.insertBefore(panel,status);
+
+  document.getElementById("verifyOtpButton")
+    .addEventListener("click",verifySignupOtp);
+
+  document.getElementById("resendOtpButton")
+    .addEventListener("click",resendSignupOtp);
+
+  document.getElementById("backFromOtpButton")
+    .addEventListener("click",() => {
+      showAuthMode("register");
+    });
+
+  document.getElementById("otpCode")
+    .addEventListener("input",event => {
+      event.target.value =
+        event.target.value.replace(/\D/g,"").slice(0,6);
+    });
+
+  updateOtpPanelLanguage();
+}
+
+function updateOtpPanelLanguage() {
+  ensureOtpPanel();
+
+  document.getElementById("otpTitle").textContent =
+    authText("otpTitle");
+
+  document.getElementById("otpDescription").textContent =
+    authText("otpDescription");
+
+  document.getElementById("otpLabel").textContent =
+    authText("otpLabel");
+
+  document.getElementById("verifyOtpButton").textContent =
+    authText("verify");
+
+  document.getElementById("resendOtpButton").textContent =
+    authText("resend");
+
+  document.getElementById("backFromOtpButton").textContent =
+    authText("back");
+}
+
+
+/* =========================================================
+   AUTH MODAL NAVIGATION
+   ========================================================= */
 
 function openAuth(mode="register") {
   authModal.classList.add("open");
@@ -1971,16 +2136,21 @@ function closeAuth() {
 }
 
 function showAuthMode(mode) {
+  ensureOtpPanel();
+
   const panels = [
     "registerPanel",
     "loginPanel",
     "recoveryPanel",
-    "newPasswordPanel"
+    "newPasswordPanel",
+    "otpPanel"
   ];
 
   panels.forEach(id => {
     document.getElementById(id).classList.add("hidden");
   });
+
+  const tabs = document.querySelector(".auth-tabs");
 
   document.getElementById("registerTab")
     .classList.remove("active");
@@ -1989,6 +2159,8 @@ function showAuthMode(mode) {
     .classList.remove("active");
 
   if (mode === "register") {
+    tabs.classList.remove("hidden");
+
     document.getElementById("registerPanel")
       .classList.remove("hidden");
 
@@ -1997,6 +2169,8 @@ function showAuthMode(mode) {
   }
 
   if (mode === "login") {
+    tabs.classList.remove("hidden");
+
     document.getElementById("loginPanel")
       .classList.remove("hidden");
 
@@ -2005,13 +2179,30 @@ function showAuthMode(mode) {
   }
 
   if (mode === "recovery") {
+    tabs.classList.add("hidden");
+
     document.getElementById("recoveryPanel")
       .classList.remove("hidden");
   }
 
   if (mode === "newPassword") {
+    tabs.classList.add("hidden");
+
     document.getElementById("newPasswordPanel")
       .classList.remove("hidden");
+  }
+
+  if (mode === "otp") {
+    tabs.classList.add("hidden");
+
+    document.getElementById("otpPanel")
+      .classList.remove("hidden");
+
+    updateOtpPanelLanguage();
+
+    setTimeout(() => {
+      document.getElementById("otpCode")?.focus();
+    },100);
   }
 
   setAuthStatus("");
@@ -2094,7 +2285,7 @@ async function registerUser() {
     document.getElementById("authName").value.trim();
 
   const email =
-    document.getElementById("authEmail").value.trim();
+    document.getElementById("authEmail").value.trim().toLowerCase();
 
   const password =
     document.getElementById("authPassword").value;
@@ -2142,9 +2333,10 @@ async function registerUser() {
 
     if (error) throw error;
 
-    if (data.session) {
+    if (data.session && data.user) {
       currentSession = data.session;
       currentUser = data.user;
+      pendingSignupEmail = "";
 
       updateAccountButton();
       closeAuth();
@@ -2153,12 +2345,19 @@ async function registerUser() {
 
       await loadPublicState();
       await loadCertificates();
+
     } else {
-      setAuthStatus(t("registrationSuccess"));
+      pendingSignupEmail = email;
+
+      document.getElementById("otpCode").value = "";
+
+      showAuthMode("otp");
+
+      setAuthStatus(authText("codeSent"));
     }
 
   } catch(error) {
-    console.error(error);
+    console.error("Registration error:",error);
     setAuthStatus(getErrorMessage(error),true);
   } finally {
     setLoading(button,false,t("createAccount"));
@@ -2170,12 +2369,113 @@ document.getElementById("registerButton")
 
 
 /* =========================================================
+   VERIFY SIGNUP OTP
+   ========================================================= */
+
+async function verifySignupOtp() {
+  const token =
+    document.getElementById("otpCode").value.trim();
+
+  const button =
+    document.getElementById("verifyOtpButton");
+
+  if (!pendingSignupEmail) {
+    setAuthStatus(authText("otpMissingEmail"),true);
+    return;
+  }
+
+  if (!token) {
+    setAuthStatus(authText("codeRequired"),true);
+    return;
+  }
+
+  if (!/^\d{6}$/.test(token)) {
+    setAuthStatus(authText("codeInvalid"),true);
+    return;
+  }
+
+  setLoading(button,true);
+
+  try {
+    const {data,error} =
+      await supabaseClient.auth.verifyOtp({
+        email:pendingSignupEmail,
+        token,
+        type:"signup"
+      });
+
+    if (error) throw error;
+
+    if (!data.session || !data.user) {
+      throw new Error(
+        "Email verification succeeded, but no authenticated session was returned. Please sign in."
+      );
+    }
+
+    currentSession = data.session;
+    currentUser = data.user;
+    pendingSignupEmail = "";
+
+    updateAccountButton();
+
+    closeAuth();
+
+    showMessage(authText("codeVerified"));
+
+    await loadPublicState();
+    await loadCertificates();
+
+  } catch(error) {
+    console.error("OTP verification error:",error);
+    setAuthStatus(getErrorMessage(error),true);
+  } finally {
+    setLoading(button,false,authText("verify"));
+  }
+}
+
+
+/* =========================================================
+   RESEND SIGNUP OTP
+   ========================================================= */
+
+async function resendSignupOtp() {
+  if (!pendingSignupEmail) {
+    setAuthStatus(authText("otpMissingEmail"),true);
+    return;
+  }
+
+  const button =
+    document.getElementById("resendOtpButton");
+
+  setLoading(button,true);
+
+  try {
+    const {error} =
+      await supabaseClient.auth.resend({
+        type:"signup",
+        email:pendingSignupEmail
+      });
+
+    if (error) throw error;
+
+    setAuthStatus(authText("codeResent"));
+
+  } catch(error) {
+    console.error("OTP resend error:",error);
+    setAuthStatus(getErrorMessage(error),true);
+  } finally {
+    setLoading(button,false,authText("resend"));
+  }
+}
+
+
+/* =========================================================
    LOGIN
    ========================================================= */
 
 async function loginUser() {
   const email =
-    document.getElementById("loginEmail").value.trim();
+    document.getElementById("loginEmail").value.trim().toLowerCase();
 
   const password =
     document.getElementById("loginPassword").value;
@@ -2202,7 +2502,28 @@ async function loginUser() {
         password
       });
 
-    if (error) throw error;
+    if (error) {
+      const errorCode =
+        String(error.code || "").toLowerCase();
+
+      const errorMessage =
+        String(error.message || "").toLowerCase();
+
+      if (
+        errorCode.includes("email_not_confirmed") ||
+        errorMessage.includes("email not confirmed")
+      ) {
+        pendingSignupEmail = email;
+
+        showAuthMode("otp");
+
+        setAuthStatus(authText("emailUnconfirmed"),true);
+
+        return;
+      }
+
+      throw error;
+    }
 
     currentSession = data.session;
     currentUser = data.user;
@@ -2216,7 +2537,7 @@ async function loginUser() {
     await loadCertificates();
 
   } catch(error) {
-    console.error(error);
+    console.error("Login error:",error);
     setAuthStatus(getErrorMessage(error),true);
   } finally {
     setLoading(button,false,t("signIn"));
@@ -2244,7 +2565,7 @@ document.getElementById("backToLoginButton")
 
 async function sendRecoveryEmail() {
   const email =
-    document.getElementById("recoveryEmail").value.trim();
+    document.getElementById("recoveryEmail").value.trim().toLowerCase();
 
   const button =
     document.getElementById("sendRecoveryButton");
@@ -2366,10 +2687,7 @@ supabaseClient.auth.onAuthStateChange((event,session) => {
     currentCertificates = [];
     renderCertificates();
   }
-});
-
-
-/* =========================================================
+});/* =========================================================
    EDGE FUNCTION HELPER
    ========================================================= */
 
@@ -2518,9 +2836,6 @@ function applyCustomizationState() {
     settings.site_font;
 
   if (wordColor) {
-    document.documentElement.style
-      .setProperty("--word-color",wordColor);
-
     document.documentElement.style
       .setProperty("--word-color",wordColor);
 
@@ -2932,10 +3247,7 @@ async function buyListing(listingId,button) {
       setLoading(button,false,t("marketBuy"));
     }
   }
-}
-
-
-/* =========================================================
+}/* =========================================================
    CERTIFICATES — OW3
    ========================================================= */
 
@@ -3227,6 +3539,8 @@ document.getElementById("heroHistoryButton")
    ========================================================= */
 
 async function initialize() {
+  ensureOtpPanel();
+
   applyLanguage();
 
   await refreshUser();
