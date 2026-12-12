@@ -760,13 +760,41 @@ footer {
   </div>
 
   <div class="card" style="margin-top:16px">
-    <div class="field">
-      <label class="field-label" for="wordInput" data-i18n="wordLabel">YOUR WORD</label>
-      <input id="wordInput" type="text" maxlength="100" autocomplete="off" placeholder="SILENCE">
-      <div class="field-help" data-i18n="wordHelp">
-        Enter a word or an approved phrase. Words are stored in uppercase.
-      </div>
-    </div>
+  
+<div class="field">
+  <label class="field-label" for="wordInput" data-i18n="wordLabel">
+    YOUR WORD
+  </label>
+
+  <input
+    id="wordInput"
+    type="text"
+    maxlength="100"
+    autocomplete="off"
+    placeholder="SILENCE"
+  >
+
+  <div class="field-help" data-i18n="wordHelp">
+    Enter one word only. For multiple words, choose an approved phrase below.
+  </div>
+</div>
+
+<div class="field">
+  <label class="field-label" for="phraseSelect" data-i18n="phraseLabel">
+    OR CHOOSE AN APPROVED PHRASE
+  </label>
+
+  <select id="phraseSelect" disabled>
+    <option value="" data-i18n="phrasePlaceholder">
+      SELECT AN APPROVED PHRASE
+    </option>
+  </select>
+
+  <div class="field-help" data-i18n="phraseHelp">
+    Only officially approved phrases can be purchased as one position.
+  </div>
+</div>
+
 
     <div class="field">
       <label class="field-label" for="ownerName" data-i18n="ownerLabel">OWNER NAME ON CERTIFICATE</label>
@@ -1132,7 +1160,7 @@ let currentSession = null;
 let currentState = null;
 let currentCertificates = [];
 let recoveryMode = false;
-
+let approvedPhrases = [];
 
 /* =========================================================
    TRANSLATIONS — 11 LANGUAGES
@@ -1152,6 +1180,12 @@ wordGrowth:"Price increases by 10% after each successful purchase.",
 customPrice:"CUSTOMIZATION PRICE",
 customGrowth:"One shared price for all four settings.",
 wordLabel:"YOUR WORD",
+phraseLabel:"OR CHOOSE AN APPROVED PHRASE",
+phrasePlaceholder:"SELECT AN APPROVED PHRASE",
+phraseHelp:"Choose one of the officially approved phrases. Each phrase occupies one position.",
+singleWordOnly:"Enter one word only or select an approved phrase.",
+bothInputsError:"Choose either your own word or an approved phrase.",
+phraseLoadError:"Could not load the approved phrase catalog.",
 wordHelp:"Enter a word or an approved phrase. Words are stored in uppercase.",
 ownerLabel:"OWNER NAME ON CERTIFICATE",
 certificateLanguages:"CERTIFICATE LANGUAGES",
@@ -1260,6 +1294,12 @@ wordGrowth:"Цена увеличивается на 10% после каждой
 customPrice:"ЦЕНА КАСТОМИЗАЦИИ",
 customGrowth:"Одна общая цена для всех четырёх настроек.",
 wordLabel:"ВАШЕ СЛОВО",
+phraseLabel:"ИЛИ ВЫБЕРИТЕ РАЗРЕШЁННОЕ СЛОВОСОЧЕТАНИЕ",
+phrasePlaceholder:"ВЫБЕРИТЕ СЛОВОСОЧЕТАНИЕ",
+phraseHelp:"Выберите одно из официально разрешённых словосочетаний. Оно занимает одну позицию.",
+singleWordOnly:"Введите только одно слово или выберите разрешённое словосочетание.",
+bothInputsError:"Выберите либо собственное слово, либо разрешённое словосочетание.",
+phraseLoadError:"Не удалось загрузить каталог словосочетаний.",
 wordHelp:"Введите слово или разрешённую фразу. Слова сохраняются заглавными буквами.",
 ownerLabel:"ИМЯ ВЛАДЕЛЬЦА В СЕРТИФИКАТЕ",
 certificateLanguages:"ЯЗЫКИ СЕРТИФИКАТА",
@@ -2708,6 +2748,99 @@ async function invokeFunction(name,body) {
   return data;
 }
 
+/* =========================================================
+   APPROVED PHRASES — OW3
+   ========================================================= */
+
+async function loadApprovedPhrases() {
+  const select = document.getElementById("phraseSelect");
+
+  select.disabled = true;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("ow3_phrase_catalog")
+      .select("phrase, phrase_norm, category")
+      .eq("is_active", true)
+      .order("category")
+      .order("phrase");
+
+    if (error) throw error;
+
+    approvedPhrases = Array.isArray(data) ? data : [];
+
+    select.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = t("phrasePlaceholder");
+
+    select.appendChild(placeholder);
+
+    const categoryLabels = {
+      cities: "CITIES",
+      countries: "COUNTRIES",
+      geography: "GEOGRAPHY",
+      expressions: "EXPRESSIONS",
+      culture: "MUSIC AND ART",
+      nature: "NATURE AND ANIMALS"
+    };
+
+    const groups = {};
+
+    approvedPhrases.forEach(item => {
+      if (!groups[item.category]) {
+        groups[item.category] =
+          document.createElement("optgroup");
+
+        groups[item.category].label =
+          categoryLabels[item.category] || item.category;
+      }
+
+      const option = document.createElement("option");
+
+      option.value = item.phrase_norm;
+      option.textContent = item.phrase;
+
+      groups[item.category].appendChild(option);
+    });
+
+    Object.values(groups).forEach(group => {
+      select.appendChild(group);
+    });
+
+    select.disabled = false;
+
+  } catch (error) {
+    console.error("Phrase catalog error:", error);
+
+    approvedPhrases = [];
+
+    select.disabled = true;
+
+    showMessage(t("phraseLoadError"), true);
+  }
+}
+
+
+/* =========================================================
+   WORD / PHRASE INPUT CONTROL
+   ========================================================= */
+
+document.getElementById("wordInput")
+.addEventListener("input", () => {
+  if (document.getElementById("wordInput").value.trim()) {
+    document.getElementById("phraseSelect").value = "";
+  }
+});
+
+document.getElementById("phraseSelect")
+.addEventListener("change", () => {
+  if (document.getElementById("phraseSelect").value) {
+    document.getElementById("wordInput").value = "";
+  }
+});
+
 
 /* =========================================================
    PUBLIC STATE — OW3
@@ -2998,10 +3131,43 @@ async function requestWordPurchase() {
     return;
   }
 
-  const word =
-    normalizeWord(
-      document.getElementById("wordInput").value
-    );
+ 
+const wordInput = document.getElementById("wordInput");
+const phraseSelect = document.getElementById("phraseSelect");
+
+const typedWord = normalizeWord(wordInput.value);
+const selectedPhrase = normalizeWord(phraseSelect.value);
+
+if (typedWord && selectedPhrase) {
+  showMessage(t("bothInputsError"), true);
+  return;
+}
+
+const isPhrase = Boolean(selectedPhrase);
+
+const word = selectedPhrase || typedWord;
+
+if (!word) {
+  showMessage(t("enterWord"), true);
+  wordInput.focus();
+  return;
+}
+
+if (isPhrase) {
+  const approved = approvedPhrases.some(item =>
+    item.phrase_norm === selectedPhrase
+  );
+
+  if (!approved) {
+    showMessage(t("phraseLoadError"), true);
+    return;
+  }
+} else if (/\s/.test(typedWord)) {
+  showMessage(t("singleWordOnly"), true);
+  wordInput.focus();
+  return;
+}
+
 
   const owner =
     document.getElementById("ownerName").value.trim();
@@ -3038,10 +3204,11 @@ async function requestWordPurchase() {
     const data = await invokeFunction(
       "ow3-create-word-order",
       {
-        word,
-        owner_name:owner,
-        certificate_languages:certificateLanguages,
-        interface_language:currentLanguage
+  word,
+  phrase_norm: isPhrase ? selectedPhrase : null,
+  owner_name:owner,
+  certificate_languages:certificateLanguages,
+  interface_language:currentLanguage
       }
     );
 
@@ -3544,6 +3711,8 @@ async function initialize() {
   applyLanguage();
 
   await refreshUser();
+  
+  await loadApprovedPhrases();
 
   await loadPublicState();
 
