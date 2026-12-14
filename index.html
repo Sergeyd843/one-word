@@ -2436,11 +2436,13 @@ async function registerUser() {
         email,
         password,
         options:{
-          data:{
-            display_name:name
-          },
-          emailRedirectTo:window.location.origin
-        }
+    data:{
+        display_name:name,
+        newsletter_opt_in:newsletterOptIn
+    },
+
+    emailRedirectTo:window.location.origin
+}
       });
 
     if (error) throw error;
