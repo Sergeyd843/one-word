@@ -1050,7 +1050,64 @@ footer {
         <label class="field-label" for="authPasswordRepeat" data-i18n="repeatPasswordLabel">REPEAT PASSWORD</label>
         <input id="authPasswordRepeat" type="password" minlength="8" autocomplete="new-password">
       </div>
+<!-- NEWSLETTER SUBSCRIPTION -->
 
+<div class="field" style="margin-top:14px;">
+
+    <label
+        for="authNewsletter"
+        style="
+            display:flex;
+            align-items:flex-start;
+            gap:10px;
+            cursor:pointer;
+            font-size:13px;
+            line-height:1.5;
+            color:var(--text);
+        "
+    >
+
+        <input
+            id="authNewsletter"
+            type="checkbox"
+            style="
+                width:18px;
+                min-width:18px;
+                height:18px;
+                margin:3px 0 0;
+                accent-color:var(--accent);
+            "
+        >
+
+        <span>
+
+            <span
+                data-i18n="newsletterLabel"
+                style="display:block;font-weight:600;"
+            >
+                I want to receive ONE WORD news and updates.
+            </span>
+
+            <span
+                data-i18n="newsletterDescription"
+                style="
+                    display:block;
+                    margin-top:4px;
+                    color:var(--muted);
+                    font-size:12px;
+                "
+            >
+                Occasional emails about project news and updates. You can unsubscribe at any time.
+
+            </span>
+
+        </span>
+
+    </label>
+
+</div>
+
+<!-- END NEWSLETTER SUBSCRIPTION -->
       <button class="primary full" id="registerButton" data-i18n="createAccount">
         CREATE ACCOUNT
       </button>
