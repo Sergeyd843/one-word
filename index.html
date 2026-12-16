@@ -476,6 +476,138 @@ main {
   pointer-events:none;
 }
 
+
+/* CERTIFICATE DEMO PREVIEW */
+
+.certificate-demo-preview {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999;
+  padding:20px;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.88);
+  overflow-y:auto;
+}
+
+.certificate-demo-preview.open {
+  display:flex;
+}
+
+.certificate-demo-window {
+  position:relative;
+  width:min(850px,100%);
+  max-height:95vh;
+  overflow-y:auto;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#101318;
+}
+
+.certificate-demo-close {
+  position:absolute;
+  top:8px;
+  right:12px;
+  z-index:5;
+  width:38px;
+  height:38px;
+  border:1px solid var(--border);
+  border-radius:50%;
+  background:#171b20;
+  color:white;
+  font-size:24px;
+  cursor:pointer;
+}
+
+.certificate-demo-open-button {
+  display:block;
+  width:100%;
+  margin-top:8px;
+  padding:9px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:10px;
+  cursor:pointer;
+}
+
+.certificate-demo-sheet {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:420px;
+  padding:35px 20px;
+  overflow:hidden;
+  text-align:center;
+  border:2px solid #71834b;
+  background:#101713;
+  color:white;
+}
+
+.certificate-demo-sheet.gold {
+  border:5px double #c7a45b;
+  background:linear-gradient(135deg,#171717,#332b1c,#111);
+}
+
+.certificate-demo-sheet.global {
+  border:2px solid #71834b;
+  background:radial-gradient(circle at center,#263e36,#101318 70%);
+}
+
+.certificate-demo-sheet h2 {
+  margin:20px 0;
+  font-size:clamp(25px,5vw,46px);
+  letter-spacing:.16em;
+}
+
+.certificate-demo-sheet p {
+  font-size:12px;
+  line-height:1.8;
+}
+
+.certificate-demo-sheet .demo-watermark {
+  position:absolute;
+  top:45%;
+  left:0;
+  width:100%;
+  transform:rotate(-20deg);
+  color:#ffffff22;
+  font-size:clamp(45px,12vw,100px);
+  font-weight:900;
+  letter-spacing:.2em;
+  pointer-events:none;
+}
+
+.certificate-demo-sheet .demo-qr {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:76px;
+  height:76px;
+  margin-top:20px;
+  border:5px solid white;
+  background:
+    repeating-conic-gradient(#111 0 25%,white 0 50%)
+    0 0/12px 12px;
+  color:transparent;
+}
+
+@media(max-width:600px) {
+  .certificate-demo-window {
+    padding:12px;
+  }
+
+  .certificate-demo-sheet {
+    min-height:350px;
+  }
+}
+
+  
 @media(max-width:600px) {
   .certificate-designs {
     grid-template-columns:1fr;
