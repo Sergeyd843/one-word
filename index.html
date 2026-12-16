@@ -3521,32 +3521,128 @@ function renderHistory(history) {
 }
 
 
+
 /* =========================================================
    CERTIFICATE DESIGN SELECTION
    ========================================================= */
 
 let selectedCertificateDesign = "original";
 
-document.querySelectorAll("[data-certificate-design]")
-.forEach(button => {
+const certificatePreview =
+  document.getElementById("certificateDemoPreview");
 
-  button.addEventListener("click",() => {
+const certificatePreviewSheet =
+  document.getElementById("certificateDemoSheet");
 
-    selectedCertificateDesign =
-      button.dataset.certificateDesign;
+const certificatePreviewWord =
+  document.getElementById("certificateDemoWord");
 
-    document.querySelectorAll(
-      "[data-certificate-design]"
-    ).forEach(item => {
-      item.classList.toggle(
-        "selected",
-        item === button
-      );
-    });
+function updateCertificateDesignSelection() {
+
+  document.querySelectorAll(
+    "[data-certificate-design]"
+  ).forEach(button => {
+
+    button.classList.toggle(
+      "selected",
+      button.dataset.certificateDesign ===
+      selectedCertificateDesign
+    );
+
+  });
+
+}
+
+function openCertificateDemo(design) {
+
+  selectedCertificateDesign = design;
+
+  updateCertificateDesignSelection();
+
+  if (!certificatePreview || !certificatePreviewSheet) {
+    return;
+  }
+
+  certificatePreviewSheet.classList.remove(
+    "gold",
+    "global"
+  );
+
+  if (design === "gold") {
+    certificatePreviewSheet.classList.add("gold");
+  }
+
+  if (design === "global") {
+    certificatePreviewSheet.classList.add("global");
+  }
+
+  if (certificatePreviewWord) {
+    certificatePreviewWord.textContent =
+      document.getElementById("wordInput")?.value.trim()
+      || "SILENCE";
+  }
+
+  certificatePreview.classList.add("open");
+
+  document.body.style.overflow = "hidden";
+}
+
+function closeCertificateDemo() {
+
+  if (!certificatePreview) return;
+
+  certificatePreview.classList.remove("open");
+
+  document.body.style.overflow = "";
+
+  updateCertificateDesignSelection();
+}
+
+document.querySelectorAll(
+  "[data-certificate-design]"
+).forEach(button => {
+
+  button.addEventListener("click", event => {
+
+    const design = button.dataset.certificateDesign;
+
+    selectedCertificateDesign = design;
+
+    updateCertificateDesignSelection();
+
+    if (event.target.closest(".certificate-demo-open-button")) {
+      openCertificateDemo(design);
+    }
 
   });
 
 });
+
+document.getElementById(
+  "closeCertificateDemo"
+)?.addEventListener("click", closeCertificateDemo);
+
+certificatePreview?.addEventListener("click", event => {
+
+  if (event.target === certificatePreview) {
+    closeCertificateDemo();
+  }
+
+});
+
+document.addEventListener("keydown", event => {
+
+  if (
+    event.key === "Escape" &&
+    certificatePreview?.classList.contains("open")
+  ) {
+    closeCertificateDemo();
+  }
+
+});
+
+updateCertificateDesignSelection();
+
 
   
 
