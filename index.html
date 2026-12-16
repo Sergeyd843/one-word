@@ -3598,11 +3598,12 @@ function closeCertificateDemo() {
   updateCertificateDesignSelection();
 }
 
+
 document.querySelectorAll(
   "[data-certificate-design]"
 ).forEach(button => {
 
-  button.addEventListener("click", event => {
+  button.addEventListener("click", () => {
 
     const design = button.dataset.certificateDesign;
 
@@ -3610,13 +3611,12 @@ document.querySelectorAll(
 
     updateCertificateDesignSelection();
 
-    if (event.target.closest(".certificate-demo-open-button")) {
-      openCertificateDemo(design);
-    }
+    openCertificateDemo(design);
 
   });
 
 });
+
 
 document.getElementById(
   "closeCertificateDemo"
