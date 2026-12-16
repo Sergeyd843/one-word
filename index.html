@@ -3339,6 +3339,35 @@ function renderHistory(history) {
 
 
 /* =========================================================
+   CERTIFICATE DESIGN SELECTION
+   ========================================================= */
+
+let selectedCertificateDesign = "original";
+
+document.querySelectorAll("[data-certificate-design]")
+.forEach(button => {
+
+  button.addEventListener("click",() => {
+
+    selectedCertificateDesign =
+      button.dataset.certificateDesign;
+
+    document.querySelectorAll(
+      "[data-certificate-design]"
+    ).forEach(item => {
+      item.classList.toggle(
+        "selected",
+        item === button
+      );
+    });
+
+  });
+
+});
+
+  
+
+/* =========================================================
    PRIMARY WORD PURCHASE — OW3 EDGE FUNCTION
    ========================================================= */
 
