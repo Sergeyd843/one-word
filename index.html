@@ -1673,6 +1673,138 @@ footer {
     min-height: 0 !important;
 }
 
+<!-- ================= DEMO CERTIFICATE OVERLAY ================= -->
+<div class="cert-demo">
+
+  <!-- Фоновая картинка (замените путь на свой) -->
+  <img class="cert-bg" src="cert1.jpg" alt="Certificate of Ownership">
+
+  <!-- 1) Маскируем старые поля -->
+  <div class="mask m-owner"></div>
+  <div class="mask m-certno"></div>
+  <div class="mask m-date"></div>
+  <div class="mask m-price"></div>
+  <div class="mask m-sign"></div>
+  <div class="mask m-qr"></div>
+  <div class="mask m-link"></div>
+
+  <!-- 2) Новые значения -->
+  <div class="f f-owner">DEMO OWNER</div>
+  <div class="f f-certno">OW-DEMO-0000</div>
+  <div class="f f-date">Jan 01, 2025</div>
+  <div class="f f-price">$0.00</div>
+
+  <!-- 3) Подпись DEMO вместо старой -->
+  <div class="f f-sign">DEMO</div>
+
+  <!-- 4) Новый QR -->
+  <img class="f-qr"
+       src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://oneword.space/verify/DEMO-0000"
+       alt="Demo QR">
+
+  <!-- 5) Новая ссылка -->
+  <div class="f f-link">https://oneword.space/verify/DEMO-0000</div>
+
+  <!-- 6) Плашка DEMO -->
+  <div class="demo-badge">DEMO</div>
+
+</div>
+<!-- ============================================================ -->
+
+
+
+<style>
+/* Контейнер */
+.cert-demo {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: Arial, Helvetica, sans-serif;
+  user-select: none;
+}
+.cert-bg {
+  width: 100%;
+  display: block;
+  border-radius: 12px;
+}
+
+/* Общий стиль для масок и полей */
+.mask, .f, .f-qr, .f-link, .demo-badge {
+  position: absolute;
+}
+
+/* ---- МАСКИ (цвет = фон сертификата) ---- */
+.mask { background: #0a0a0a; }        /* почти чёрный — подходит для 1 и 2 */
+.m-owner  { left: 5%;   top: 46%; width: 22%; height: 7%;  }
+.m-certno { left: 34%;  top: 46%; width: 24%; height: 7%;  }
+.m-date   { left: 5%;   top: 55%; width: 22%; height: 7%;  }  /* вариант 2/3 */
+.m-price  { left: 58%;  top: 46%; width: 16%; height: 7%;  }
+.m-sign   { left: 55%;  top: 70%; width: 25%; height: 18%; }
+.m-qr     { right: 4%;  top: 28%; width: 15%; height: 26%; }
+.m-link   { right: 4%;  top: 55%; width: 15%; height: 12%; }
+
+/* Для 3-го (мраморного) фона поменяйте цвет масок: */
+/* .cert-demo.marble .mask { background: #0d0f0d; } */
+
+/* ---- НОВЫЕ ПОЛЯ ---- */
+.f {
+  color: #ffffff;
+  font-size: 1.5vw;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .02em;
+}
+.f-owner  { left: 5%;  top: 48%; }
+.f-certno { left: 34%; top: 48%; }
+.f-date   { left: 5%;  top: 57%; }
+.f-price  { left: 58%; top: 48%; }
+
+/* Подпись DEMO (зелёная/золотая — как вам нравится) */
+.f-sign {
+  left: 60%; top: 74%;
+  font-family: "Brush Script MT", cursive;
+  font-size: 4vw;
+  color: #6dff6d;
+  font-weight: 700;
+  transform: rotate(-8deg);
+}
+
+/* QR */
+.f-qr {
+  right: 4%; top: 30%;
+  width: 14%;
+  height: auto;
+  border: 2px solid #6dff6d;
+  background: #fff;
+  padding: 4px;
+}
+
+/* Ссылка */
+.f-link {
+  right: 4%; top: 57%;
+  width: 16%;
+  font-size: .9vw;
+  color: #6dff6d;
+  word-break: break-all;
+  text-align: center;
+}
+
+/* ---- ПЛАШКА DEMO ---- */
+.demo-badge {
+  left: 50%; top: 8%;
+  transform: translateX(-50%) rotate(-12deg);
+  font-size: 5vw;
+  font-weight: 900;
+  letter-spacing: .3em;
+  color: rgba(255, 0, 0, .55);
+  border: .5vw solid rgba(255, 0, 0, .55);
+  padding: 0 2vw;
+  border-radius: 1vw;
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+}
+</style>  
   
 </style>
 </head>
