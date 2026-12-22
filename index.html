@@ -1540,6 +1540,90 @@ footer {
     padding:25px 20px;
   }
 }
+
+
+/* ==========================================
+   ONE WORD — NEW CERTIFICATE DESIGN LAYER
+   Original / Gold / Global
+   ========================================== */
+
+/* Отключаем старые декоративные слои DEMO */
+#certificateDemoSheet::before,
+#certificateDemoSheet::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Общая основа трёх сертификатов */
+#certificateDemoSheet {
+    position: relative !important;
+    overflow: hidden !important;
+    isolation: isolate;
+
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: 100% 100% !important;
+
+    box-sizing: border-box;
+}
+
+/* ORIGINAL — основной дизайн */
+#certificateDemoSheet:not(.gold):not(.global) {
+    background-image:
+        url("./assets/certificates/certificate-original.png") !important;
+}
+
+/* GOLD — золотой дизайн */
+#certificateDemoSheet.gold {
+    background-image:
+        url("./assets/certificates/certificate-gold.png") !important;
+}
+
+/* GLOBAL — глобальный дизайн */
+#certificateDemoSheet.global {
+    background-image:
+        url("./assets/certificates/certificate-global.png") !important;
+}
+
+/* Сохраняем динамические HTML-поля поверх изображения */
+#certificateDemoSheet > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Водяной знак DEMO */
+#certificateDemoSheet .demo-watermark {
+    z-index: 10 !important;
+    position: absolute !important;
+    pointer-events: none;
+}
+
+/* Декоративный QR в DEMO */
+#certificateDemoSheet .demo-qr,
+#certificateDemoSheet .certificate-qr-area {
+    position: relative;
+    z-index: 5;
+}
+
+/* Не допускаем старых фоновых заливок */
+#certificateDemoSheet .certificate-top,
+#certificateDemoSheet .certificate-middle,
+#certificateDemoSheet .certificate-bottom {
+    background-color: transparent !important;
+}
+
+/* Мобильная версия */
+@media screen and (max-width: 600px) {
+
+    #certificateDemoSheet {
+        background-size: 100% 100% !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+    }
+
+}
+
+  
 </style>
 </head>
 
