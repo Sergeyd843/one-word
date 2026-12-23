@@ -1711,7 +1711,81 @@ footer {
 </div>
 <!-- ============================================================ -->
 
+/* =====================================
+   ONE WORD — CERTIFICATE BACKGROUNDS V2
+===================================== */
 
+#certificateDemoSheet {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+
+  aspect-ratio: 16 / 10 !important;
+
+  background-image:
+    url("./assets/certificates/certificate-original.png")
+    !important;
+
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* GOLD */
+
+#certificateDemoSheet.gold {
+  aspect-ratio: 16 / 10 !important;
+
+  background-image:
+    url("./assets/certificates/certificate-gold.png")
+    !important;
+}
+
+/* GLOBAL */
+
+#certificateDemoSheet.global {
+  aspect-ratio: 2 / 1 !important;
+
+  background-image:
+    url("./assets/certificates/certificate-global.png")
+    !important;
+}
+
+/* DISABLE OLD DECORATIVE LAYERS */
+
+#certificateDemoSheet::before,
+#certificateDemoSheet::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* REMOVE OLD INNER DECORATION */
+
+#certificateDemoSheet .certificate-top,
+#certificateDemoSheet .certificate-middle,
+#certificateDemoSheet .certificate-bottom,
+#certificateDemoSheet .certificate-fields {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* REMOVE OLD SEAL AND QR */
+
+#certificateDemoSheet .certificate-demo-seal,
+#certificateDemoSheet .demo-qr {
+  display: none !important;
+}
 
 <style>
 /* Контейнер */
