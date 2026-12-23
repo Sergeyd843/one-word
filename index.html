@@ -5795,6 +5795,310 @@ initialize();
 
 })();
 </script>
+
+<script>
+/* =====================================
+   ONE WORD — CERTIFICATE DEMO V4
+   INDEPENDENT CONTENT GENERATOR
+===================================== */
+
+(function () {
+
+  function initOWCertificateDemo() {
+
+    const sheet = document.getElementById(
+      "certificateDemoSheet"
+    );
+
+    if (!sheet) return;
+
+    /* Prevent duplicate layers */
+
+    if (sheet.querySelector(".ow-cert-overlay")) {
+      return;
+    }
+
+    /* Translations */
+
+    const translations = {
+
+      en: {
+        owner: "OWNER",
+        number: "CERTIFICATE No.",
+        date: "ISSUE DATE",
+        price: "PURCHASE PRICE",
+        language: "LANGUAGE",
+        signature: "OFFICIAL SIGNATURE",
+        demo: "DEMO",
+        qr: "DEMO"
+      },
+
+      ru: {
+        owner: "ВЛАДЕЛЕЦ",
+        number: "СЕРТИФИКАТ №",
+        date: "ДАТА ВЫДАЧИ",
+        price: "ЦЕНА ПОКУПКИ",
+        language: "ЯЗЫК",
+        signature: "ОФИЦИАЛЬНАЯ ПОДПИСЬ",
+        demo: "ДЕМО",
+        qr: "ДЕМО"
+      },
+
+      ua: {
+        owner: "ВЛАСНИК",
+        number: "СЕРТИФІКАТ №",
+        date: "ДАТА ВИДАЧІ",
+        price: "ЦІНА ПОКУПКИ",
+        language: "МОВА",
+        signature: "ОФІЦІЙНИЙ ПІДПИС",
+        demo: "ДЕМО",
+        qr: "ДЕМО"
+      },
+
+      de: {
+        owner: "INHABER",
+        number: "ZERTIFIKAT NR.",
+        date: "AUSSTELLUNGSDATUM",
+        price: "KAUFPREIS",
+        language: "SPRACHE",
+        signature: "OFFIZIELLE UNTERSCHRIFT",
+        demo: "DEMO",
+        qr: "DEMO"
+      },
+
+      fr: {
+        owner: "PROPRIÉTAIRE",
+        number: "CERTIFICAT N°",
+        date: "DATE D'ÉMISSION",
+        price: "PRIX D'ACHAT",
+        language: "LANGUE",
+        signature: "SIGNATURE OFFICIELLE",
+        demo: "DÉMO",
+        qr: "DÉMO"
+      },
+
+      es: {
+        owner: "PROPIETARIO",
+        number: "CERTIFICADO N.º",
+        date: "FECHA DE EMISIÓN",
+        price: "PRECIO DE COMPRA",
+        language: "IDIOMA",
+        signature: "FIRMA OFICIAL",
+        demo: "DEMO",
+        qr: "DEMO"
+      },
+
+      pt: {
+        owner: "PROPRIETÁRIO",
+        number: "CERTIFICADO Nº",
+        date: "DATA DE EMISSÃO",
+        price: "PREÇO DE COMPRA",
+        language: "IDIOMA",
+        signature: "ASSINATURA OFICIAL",
+        demo: "DEMO",
+        qr: "DEMO"
+      },
+
+      zh: {
+        owner: "所有者",
+        number: "证书编号",
+        date: "签发日期",
+        price: "购买价格",
+        language: "语言",
+        signature: "官方签名",
+        demo: "演示",
+        qr: "演示"
+      },
+
+      ja: {
+        owner: "所有者",
+        number: "証明書番号",
+        date: "発行日",
+        price: "購入価格",
+        language: "言語",
+        signature: "公式署名",
+        demo: "デモ",
+        qr: "デモ"
+      },
+
+      hi: {
+        owner: "मालिक",
+        number: "प्रमाणपत्र संख्या",
+        date: "जारी करने की तारीख",
+        price: "खरीद मूल्य",
+        language: "भाषा",
+        signature: "आधिकारिक हस्ताक्षर",
+        demo: "डेमो",
+        qr: "डेमो"
+      },
+
+      ko: {
+        owner: "소유자",
+        number: "인증서 번호",
+        date: "발급일",
+        price: "구매 가격",
+        language: "언어",
+        signature: "공식 서명",
+        demo: "데모",
+        qr: "데모"
+      }
+
+    };
+
+    function getLanguage() {
+
+      let lang = (
+        document.documentElement.lang || "en"
+      ).toLowerCase().split("-")[0];
+
+      return translations[lang]
+        ? lang
+        : "en";
+
+    }
+
+    /* Create independent overlay */
+
+    const overlay = document.createElement("div");
+
+    overlay.className = "ow-cert-overlay";
+
+    overlay.innerHTML = `
+      <div class="ow-cert-brand">
+        ONE WORD
+      </div>
+
+      <div class="ow-cert-word">
+        YOUR WORD
+      </div>
+
+      <div class="ow-cert-owner">
+        OWNER: YOUR NAME
+      </div>
+
+      <div class="ow-cert-meta">
+
+        <span class="ow-cert-number"></span>
+
+        <span class="ow-cert-date"></span>
+
+        <span class="ow-cert-price"></span>
+
+        <span class="ow-cert-language"></span>
+
+      </div>
+
+      <div class="ow-cert-signature"></div>
+
+      <div class="ow-cert-demo"></div>
+
+      <div class="ow-cert-demo-qr"></div>
+    `;
+
+    sheet.appendChild(overlay);
+
+    /* Update visible content */
+
+    function updateDemo() {
+
+      const lang = getLanguage();
+      const t = translations[lang];
+
+      const word = overlay.querySelector(
+        ".ow-cert-word"
+      );
+
+      const owner = overlay.querySelector(
+        ".ow-cert-owner"
+      );
+
+      const number = overlay.querySelector(
+        ".ow-cert-number"
+      );
+
+      const date = overlay.querySelector(
+        ".ow-cert-date"
+      );
+
+      const price = overlay.querySelector(
+        ".ow-cert-price"
+      );
+
+      const language = overlay.querySelector(
+        ".ow-cert-language"
+      );
+
+      const signature = overlay.querySelector(
+        ".ow-cert-signature"
+      );
+
+      const demo = overlay.querySelector(
+        ".ow-cert-demo"
+      );
+
+      const qr = overlay.querySelector(
+        ".ow-cert-demo-qr"
+      );
+
+      owner.textContent =
+        t.owner + ": YOUR NAME";
+
+      number.textContent =
+        t.number + " DEMO-000000";
+
+      date.textContent =
+        t.date + ": 00.00.0000";
+
+      price.textContent =
+        t.price + ": $0.00";
+
+      language.textContent =
+        t.language + ": " + lang.toUpperCase();
+
+      signature.textContent =
+        t.signature + " — ONE WORD";
+
+      demo.textContent = t.demo;
+
+      qr.textContent = t.qr;
+
+    }
+
+    /* Detect design changes */
+
+    const observer = new MutationObserver(
+      updateDemo
+    );
+
+    observer.observe(sheet, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+
+    updateDemo();
+
+    /* Public update function */
+
+    window.updateOWCertificateDemo =
+      updateDemo;
+
+  }
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initOWCertificateDemo
+    );
+
+  } else {
+
+    initOWCertificateDemo();
+
+  }
+
+})();
+</script>
   
 </body>
 </html>
