@@ -1787,6 +1787,19 @@ footer {
   display: none !important;
 }
 
+/* GLOBAL — WIDE PREVIEW */
+
+#certificateDemoWindow:has(#certificateDemoSheet.global) {
+  width: min(96vw, 1200px) !important;
+  max-width: 1200px !important;
+}
+
+#certificateDemoSheet.global {
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: 2 / 1 !important;
+}
+
 <style>
 /* Контейнер */
 .cert-demo {
