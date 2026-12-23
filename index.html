@@ -1945,6 +1945,203 @@ footer {
   }
 
 }
+
+/* =====================================
+   ONE WORD — CERTIFICATE CONTENT V4
+   NEW INDEPENDENT LAYERS
+===================================== */
+
+/* Main certificate content */
+
+#certificateDemoSheet > .ow-cert-overlay {
+  display: flex !important;
+
+  position: absolute !important;
+  inset: 0 !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  box-sizing: border-box !important;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5% !important;
+
+  z-index: 20 !important;
+
+  pointer-events: none !important;
+
+  background: transparent !important;
+}
+
+/* All text elements */
+
+.ow-cert-overlay .ow-cert-brand,
+.ow-cert-overlay .ow-cert-label,
+.ow-cert-overlay .ow-cert-word,
+.ow-cert-overlay .ow-cert-owner,
+.ow-cert-overlay .ow-cert-number,
+.ow-cert-overlay .ow-cert-date,
+.ow-cert-overlay .ow-cert-price,
+.ow-cert-overlay .ow-cert-language,
+.ow-cert-overlay .ow-cert-signature,
+.ow-cert-overlay .ow-cert-demo {
+  position: relative;
+  z-index: 21;
+
+  box-sizing: border-box;
+
+  text-align: center;
+}
+
+/* Brand */
+
+.ow-cert-brand {
+  font-size: clamp(13px, 2.2vw, 25px);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+
+/* Main word */
+
+.ow-cert-word {
+  margin-top: 5%;
+
+  font-size: clamp(25px, 6vw, 76px);
+  font-weight: 900;
+
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+
+  overflow-wrap: anywhere;
+}
+
+/* Owner */
+
+.ow-cert-owner {
+  margin-top: 3%;
+
+  font-size: clamp(12px, 2vw, 21px);
+}
+
+/* Additional information */
+
+.ow-cert-meta {
+  display: flex !important;
+
+  justify-content: center;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px 20px;
+
+  margin-top: 5%;
+
+  font-size: clamp(9px, 1.2vw, 14px);
+}
+
+/* DEMO watermark */
+
+.ow-cert-demo {
+  position: absolute !important;
+
+  top: 45%;
+  left: 50%;
+
+  transform: translate(-50%, -50%) rotate(-20deg);
+
+  font-size: clamp(45px, 12vw, 130px);
+
+  font-weight: 900;
+  letter-spacing: 0.15em;
+
+  opacity: 0.13;
+
+  white-space: nowrap;
+}
+
+/* Decorative demo QR */
+
+.ow-cert-demo-qr {
+  position: absolute;
+
+  right: 5%;
+  bottom: 6%;
+
+  width: clamp(42px, 8vw, 76px);
+  aspect-ratio: 1;
+
+  border: 3px solid currentColor;
+
+  display: grid;
+  place-items: center;
+
+  font-size: 8px;
+  font-weight: 800;
+
+  text-align: center;
+
+  background:
+    repeating-conic-gradient(
+      currentColor 0% 25%,
+      transparent 0% 50%
+    ) 0 0 / 8px 8px;
+
+  opacity: 0.75;
+}
+
+/* ORIGINAL */
+
+#certificateDemoSheet:not(.gold):not(.global)
+.ow-cert-overlay {
+  color: #43ff83;
+  font-family: Arial, sans-serif;
+}
+
+/* GOLD */
+
+#certificateDemoSheet.gold .ow-cert-overlay {
+  color: #d9b66b;
+  font-family: Georgia, serif;
+}
+
+#certificateDemoSheet.gold .ow-cert-word {
+  letter-spacing: 0.12em;
+}
+
+/* GLOBAL */
+
+#certificateDemoSheet.global .ow-cert-overlay {
+  color: #75ffb0;
+  font-family: Arial, sans-serif;
+}
+
+#certificateDemoSheet.global .ow-cert-word {
+  font-size: clamp(23px, 5vw, 65px);
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+  .ow-cert-overlay {
+    padding: 4% !important;
+  }
+
+  .ow-cert-meta {
+    gap: 5px 10px;
+  }
+
+  .ow-cert-demo-qr {
+    width: 38px;
+    font-size: 6px;
+  }
+
+}
   
 <style>
 /* Контейнер */
