@@ -5485,5 +5485,119 @@ initialize();
 
 </script>
 
+<script>
+/* =====================================
+   ONE WORD — NATIVE CERTIFICATE SIZES
+===================================== */
+
+(function () {
+
+  const certificateImages = {
+    original: "./assets/certificates/certificate-original.png",
+    gold: "./assets/certificates/certificate-gold.png",
+    global: "./assets/certificates/certificate-global.png"
+  };
+
+  const ratios = {};
+
+  function updateCertificateSize() {
+
+    const sheet = document.getElementById(
+      "certificateDemoSheet"
+    );
+
+    if (!sheet) return;
+
+    let design = "original";
+
+    if (sheet.classList.contains("gold")) {
+      design = "gold";
+    }
+
+    if (sheet.classList.contains("global")) {
+      design = "global";
+    }
+
+    if (ratios[design]) {
+
+      sheet.style.setProperty(
+        "--certificate-ratio",
+        ratios[design]
+      );
+
+    }
+
+  }
+
+  function loadCertificateImages() {
+
+    Object.entries(certificateImages).forEach(
+      ([design, path]) => {
+
+        const img = new Image();
+
+        img.onload = function () {
+
+          ratios[design] =
+            img.naturalWidth + " / " +
+            img.naturalHeight;
+
+          updateCertificateSize();
+
+          console.log(
+            "Certificate:",
+            design,
+            img.naturalWidth,
+            img.naturalHeight
+          );
+
+        };
+
+        img.src = path;
+
+      }
+    );
+
+  }
+
+  function initCertificateSizes() {
+
+    const sheet = document.getElementById(
+      "certificateDemoSheet"
+    );
+
+    if (!sheet) return;
+
+    const observer = new MutationObserver(
+      updateCertificateSize
+    );
+
+    observer.observe(sheet, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+
+    loadCertificateImages();
+
+    updateCertificateSize();
+
+  }
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initCertificateSizes
+    );
+
+  } else {
+
+    initCertificateSizes();
+
+  }
+
+})();
+</script>
+  
 </body>
 </html>
