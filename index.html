@@ -1800,6 +1800,69 @@ footer {
   aspect-ratio: 2 / 1 !important;
 }
 
+/* =====================================
+   ONE WORD — CERTIFICATES V3
+   NATIVE IMAGE PROPORTIONS
+===================================== */
+
+#certificateDemoSheet {
+  position: relative !important;
+
+  display: block !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  aspect-ratio: var(--certificate-ratio, 16 / 10) !important;
+
+  padding: 0 !important;
+  margin: 0 auto !important;
+
+  box-sizing: border-box !important;
+
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+
+  border: 0 !important;
+  border-radius: 0 !important;
+
+  box-shadow: none !important;
+
+  overflow: hidden !important;
+}
+
+/* ORIGINAL */
+
+#certificateDemoSheet:not(.gold):not(.global) {
+  aspect-ratio: var(--certificate-ratio, 16 / 10) !important;
+
+  background-image:
+    url("./assets/certificates/certificate-original.png") !important;
+}
+
+/* GOLD */
+
+#certificateDemoSheet.gold {
+  aspect-ratio: var(--certificate-ratio, 16 / 10) !important;
+
+  background-image:
+    url("./assets/certificates/certificate-gold.png") !important;
+}
+
+/* GLOBAL */
+
+#certificateDemoSheet.global {
+  aspect-ratio: var(--certificate-ratio, 2 / 1) !important;
+
+  background-image:
+    url("./assets/certificates/certificate-global.png") !important;
+}
+  
 <style>
 /* Контейнер */
 .cert-demo {
