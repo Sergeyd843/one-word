@@ -2335,6 +2335,121 @@ footer {
   --cert-qr-y: 86%;
   --cert-qr-size: 9cqw;
 }
+
+/* GOLD */
+
+#certificateDemoSheet.gold .ow-cert-overlay {
+  --cert-accent: #e7c77e;
+  --cert-word-size: 6.5cqw;
+  --cert-small-size: 1.8cqw;
+
+  --cert-word-x: 50%;
+  --cert-word-y: 34%;
+  --cert-owner-y: 47%;
+  --cert-meta-y: 59%;
+  --cert-extra-y: 67%;
+  --cert-sign-y: 82%;
+
+  --cert-qr-x: 89%;
+  --cert-qr-y: 86%;
+  --cert-qr-size: 8cqw;
+}
+
+#certificateDemoSheet.gold .ow-cert-word {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+}
+
+#certificateDemoSheet.gold .ow-cert-owner,
+#certificateDemoSheet.gold .ow-cert-signature {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+
+  /* GLOBAL */
+
+#certificateDemoSheet.global .ow-cert-overlay {
+  --cert-accent: #75ffc0;
+  --cert-word-size: 5.3cqw;
+  --cert-small-size: 1.45cqw;
+
+  --cert-word-x: 44%;
+  --cert-word-y: 29%;
+  --cert-owner-y: 47%;
+  --cert-meta-y: 65%;
+  --cert-extra-y: 79%;
+  --cert-sign-y: 91%;
+
+  --cert-qr-x: 91%;
+  --cert-qr-y: 44%;
+  --cert-qr-size: 8cqw;
+}
+
+#certificateDemoSheet.global .ow-cert-word {
+  width: 68% !important;
+  letter-spacing: 0.05em !important;
+}
+
+#certificateDemoSheet.global .ow-cert-owner {
+  width: 68% !important;
+  font-size: 2.5cqw !important;
+}
+
+#certificateDemoSheet.global .ow-cert-number,
+#certificateDemoSheet.global .ow-cert-date,
+#certificateDemoSheet.global .ow-cert-price,
+#certificateDemoSheet.global .ow-cert-language {
+  width: 31% !important;
+}
+
+#certificateDemoSheet.global .ow-cert-number,
+#certificateDemoSheet.global .ow-cert-price {
+  left: 27% !important;
+}
+
+#certificateDemoSheet.global .ow-cert-date,
+#certificateDemoSheet.global .ow-cert-language {
+  left: 59% !important;
+}
+
+#certificateDemoSheet.global .ow-cert-signature {
+  left: 44% !important;
+  width: 65% !important;
+  font-size: 1.5cqw !important;
+}
+
+#certificateDemoSheet.global .ow-cert-demo {
+  left: 44% !important;
+  font-size: 12cqw !important;
+}
+
+/* Mobile certificate preview */
+
+@media (max-width: 768px) {
+
+  #certificateDemoPreview .certificate-demo-window {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  #certificateDemoSheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  #certificateDemoPreview .certificate-demo-close {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 20px !important;
+    z-index: 100 !important;
+  }
+
+}
   
 <style>
 /* Контейнер */
