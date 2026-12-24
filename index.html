@@ -2142,6 +2142,179 @@ footer {
   }
 
 }
+
+/* ONE WORD — CERTIFICATE V5
+   Independent layout for each design */
+
+#certificateDemoSheet {
+  position: relative !important;
+  container-type: inline-size;
+  overflow: hidden !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+}
+
+/* Disable old decorative layers */
+#certificateDemoSheet::before,
+#certificateDemoSheet::after {
+  display: none !important;
+}
+
+/* New text layer */
+#certificateDemoSheet .ow-cert-overlay {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none;
+  z-index: 30 !important;
+
+  --cert-accent: #64ffb0;
+  --cert-word-size: 7cqw;
+  --cert-small-size: 2.2cqw;
+
+  --cert-word-x: 50%;
+  --cert-word-y: 36%;
+  --cert-owner-y: 49%;
+  --cert-meta-y: 62%;
+  --cert-extra-y: 70%;
+  --cert-sign-y: 83%;
+
+  --cert-qr-x: 90%;
+  --cert-qr-y: 87%;
+  --cert-qr-size: 10cqw;
+}
+
+/* Logo is already present on the background */
+#certificateDemoSheet .ow-cert-brand {
+  display: none !important;
+}
+
+/* Remove old grouping */
+#certificateDemoSheet .ow-cert-meta {
+  display: contents !important;
+}
+
+/* Common positioning */
+#certificateDemoSheet .ow-cert-word,
+#certificateDemoSheet .ow-cert-owner,
+#certificateDemoSheet .ow-cert-number,
+#certificateDemoSheet .ow-cert-date,
+#certificateDemoSheet .ow-cert-price,
+#certificateDemoSheet .ow-cert-language,
+#certificateDemoSheet .ow-cert-signature,
+#certificateDemoSheet .ow-cert-demo,
+#certificateDemoSheet .ow-cert-demo-qr {
+  position: absolute !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translate(-50%, -50%) !important;
+  box-sizing: border-box !important;
+  color: var(--cert-accent) !important;
+  text-align: center !important;
+  line-height: 1.15 !important;
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Main word */
+#certificateDemoSheet .ow-cert-word {
+  display: block !important;
+  left: var(--cert-word-x) !important;
+  top: var(--cert-word-y) !important;
+  width: 76% !important;
+  font-size: var(--cert-word-size) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* Owner */
+#certificateDemoSheet .ow-cert-owner {
+  display: block !important;
+  left: var(--cert-word-x) !important;
+  top: var(--cert-owner-y) !important;
+  width: 76% !important;
+  font-size: 3cqw !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+}
+
+/* Certificate number and date */
+#certificateDemoSheet .ow-cert-number,
+#certificateDemoSheet .ow-cert-date,
+#certificateDemoSheet .ow-cert-price,
+#certificateDemoSheet .ow-cert-language {
+  display: block !important;
+  width: 35% !important;
+  font-size: var(--cert-small-size) !important;
+  font-weight: 400 !important;
+  white-space: nowrap;
+}
+
+#certificateDemoSheet .ow-cert-number {
+  left: 29% !important;
+  top: var(--cert-meta-y) !important;
+}
+
+#certificateDemoSheet .ow-cert-date {
+  left: 66% !important;
+  top: var(--cert-meta-y) !important;
+}
+
+#certificateDemoSheet .ow-cert-price {
+  left: 29% !important;
+  top: var(--cert-extra-y) !important;
+}
+
+#certificateDemoSheet .ow-cert-language {
+  left: 66% !important;
+  top: var(--cert-extra-y) !important;
+}
+
+/* Signature */
+#certificateDemoSheet .ow-cert-signature {
+  display: block !important;
+  left: 39% !important;
+  top: var(--cert-sign-y) !important;
+  width: 55% !important;
+  font-size: 2.2cqw !important;
+  font-weight: 500 !important;
+  white-space: normal !important;
+}
+
+/* Decorative QR */
+#certificateDemoSheet .ow-cert-demo-qr {
+  display: block !important;
+  left: var(--cert-qr-x) !important;
+  top: var(--cert-qr-y) !important;
+  width: var(--cert-qr-size) !important;
+  height: var(--cert-qr-size) !important;
+  aspect-ratio: 1 !important;
+  z-index: 5;
+}
+
+/* DEMO watermark */
+#certificateDemoSheet .ow-cert-demo {
+  display: block !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: auto !important;
+  font-size: 15cqw !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em !important;
+  opacity: 0.13 !important;
+  transform: translate(-50%, -50%) rotate(-20deg) !important;
+  z-index: 1;
+}
   
 <style>
 /* Контейнер */
