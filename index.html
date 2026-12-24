@@ -2599,7 +2599,332 @@ footer {
 #certificateDemoSheet.global .ow-v4-word {
   color: #fff;
 }
-  
+
+  const demoLabels = {
+    en: {
+      title: "CERTIFICATE OF OWNERSHIP",
+      subtitle: "This certificate confirms your exclusive right to the word",
+      owner: "OWNER",
+      language: "LANGUAGE",
+      number: "CERTIFICATE NO.",
+      date: "PURCHASE DATE",
+      price: "PRICE",
+      verify: "Verify this certificate:",
+      word: "DREAM"
+    },
+
+    ru: {
+      title: "СЕРТИФИКАТ ВЛАДЕНИЯ",
+      subtitle: "Подтверждает ваше исключительное право на слово",
+      owner: "ВЛАДЕЛЕЦ",
+      language: "ЯЗЫК",
+      number: "№ СЕРТИФИКАТА",
+      date: "ДАТА ПОКУПКИ",
+      price: "ЦЕНА",
+      verify: "Проверка сертификата:",
+      word: "МЕЧТА"
+    },
+
+    ua: {
+      title: "СЕРТИФІКАТ ВОЛОДІННЯ",
+      subtitle: "Підтверджує ваше виключне право на слово",
+      owner: "ВЛАСНИК",
+      language: "МОВА",
+      number: "№ СЕРТИФІКАТА",
+      date: "ДАТА ПОКУПКИ",
+      price: "ЦІНА",
+      verify: "Перевірка сертифіката:",
+      word: "МРІЯ"
+    },
+
+    de: {
+      title: "EIGENTUMSZERTIFIKAT",
+      subtitle: "Bestätigt Ihr exklusives Recht an diesem Wort",
+      owner: "INHABER",
+      language: "SPRACHE",
+      number: "ZERTIFIKATSNR.",
+      date: "KAUFDATUM",
+      price: "PREIS",
+      verify: "Zertifikat prüfen:",
+      word: "TRAUM"
+    },
+
+    fr: {
+      title: "CERTIFICAT DE PROPRIÉTÉ",
+      subtitle: "Confirme votre droit exclusif sur ce mot",
+      owner: "PROPRIÉTAIRE",
+      language: "LANGUE",
+      number: "N° CERTIFICAT",
+      date: "DATE D’ACHAT",
+      price: "PRIX",
+      verify: "Vérifier le certificat :",
+      word: "RÊVE"
+    },
+
+    es: {
+      title: "CERTIFICADO DE PROPIEDAD",
+      subtitle: "Confirma tu derecho exclusivo sobre esta palabra",
+      owner: "PROPIETARIO",
+      language: "IDIOMA",
+      number: "N.º CERTIFICADO",
+      date: "FECHA DE COMPRA",
+      price: "PRECIO",
+      verify: "Verificar certificado:",
+      word: "SUEÑO"
+    },
+
+    pt: {
+      title: "CERTIFICADO DE PROPRIEDADE",
+      subtitle: "Confirma seu direito exclusivo sobre esta palavra",
+      owner: "PROPRIETÁRIO",
+      language: "IDIOMA",
+      number: "N.º CERTIFICADO",
+      date: "DATA DA COMPRA",
+      price: "PREÇO",
+      verify: "Verificar certificado:",
+      word: "SONHO"
+    },
+
+    zh: {
+      title: "所有权证书",
+      subtitle: "确认您对该词的独占权利",
+      owner: "持有人",
+      language: "语言",
+      number: "证书编号",
+      date: "购买日期",
+      price: "价格",
+      verify: "验证证书：",
+      word: "梦想"
+    },
+
+    ja: {
+      title: "所有証明書",
+      subtitle: "この単語に対する独占的な権利を証明します",
+      owner: "所有者",
+      language: "言語",
+      number: "証明書番号",
+      date: "購入日",
+      price: "価格",
+      verify: "証明書の確認：",
+      word: "夢"
+    },
+
+    hi: {
+      title: "स्वामित्व प्रमाणपत्र",
+      subtitle: "इस शब्द पर आपके विशेष अधिकार की पुष्टि करता है",
+      owner: "मालिक",
+      language: "भाषा",
+      number: "प्रमाणपत्र संख्या",
+      date: "खरीद की तारीख",
+      price: "कीमत",
+      verify: "प्रमाणपत्र सत्यापित करें:",
+      word: "सपना"
+    },
+
+    ko: {
+      title: "소유권 증명서",
+      subtitle: "이 단어에 대한 독점적 권리를 확인합니다",
+      owner: "소유자",
+      language: "언어",
+      number: "증명서 번호",
+      date: "구매일",
+      price: "가격",
+      verify: "증명서 확인:",
+      word: "꿈"
+    }
+  };
+
+  const layer = document.createElement("div");
+  layer.className = "ow-v4-layer";
+
+  sheet.classList.add("ow-layout-v4");
+  sheet.appendChild(layer);
+
+  function getLanguage() {
+    const lang = (
+      document.documentElement.lang || "en"
+    ).toLowerCase().split("-")[0];
+
+    if (lang === "uk") return "ua";
+    return demoLabels[lang] ? lang : "en";
+  }
+
+  function place(key, coords, content, className = "") {
+    const [x, y, width, fontSize] = coords;
+    const el = document.createElement("div");
+
+    el.className = "ow-v4-field " + className;
+    el.style.left = x + "%";
+    el.style.top = y + "%";
+    el.style.width = width + "%";
+    el.dataset.field = key;
+
+    if (fontSize) {
+      el.style.fontSize = fontSize + "cqw";
+    }
+
+    if (content instanceof Node) {
+      el.appendChild(content);
+    } else {
+      el.textContent = content;
+    }
+
+    layer.appendChild(el);
+    return el;
+  }
+
+  function field(layout, key, label, value) {
+    const coords = layout[key];
+
+    const group = place(
+      key,
+      coords,
+      "",
+      "ow-v4-data"
+    );
+
+    const caption = document.createElement("div");
+    caption.className = "ow-v4-label";
+    caption.style.fontSize =
+      sheet.classList.contains("global")
+        ? ".95cqw"
+        : "1.65cqw";
+
+    caption.textContent = label;
+
+    const data = document.createElement("div");
+    data.className = "ow-v4-value";
+    data.textContent = value;
+
+    group.append(caption, data);
+  }
+
+  /* Декоративный DEMO QR.
+     Не содержит ссылки на реальный сертификат. */
+
+  function makeDemoQR() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+
+    svg.setAttribute("viewBox", "0 0 29 29");
+
+    const bg = document.createElementNS(ns, "rect");
+    bg.setAttribute("width", "29");
+    bg.setAttribute("height", "29");
+    bg.setAttribute("fill", "#fff");
+    svg.appendChild(bg);
+
+    for (let y = 0; y < 25; y++) {
+      for (let x = 0; x < 25; x++) {
+
+        let black = ((x * 17 + y * 31 + x * y) % 7) < 3;
+
+        const corners = [
+          [0, 0], [18, 0], [0, 18]
+        ];
+
+        for (const [cx, cy] of corners) {
+          const dx = x - cx;
+          const dy = y - cy;
+
+          if (dx >= 0 && dx < 7 &&
+              dy >= 0 && dy < 7) {
+            black =
+              dx === 0 || dx === 6 ||
+              dy === 0 || dy === 6 ||
+              (dx >= 2 && dx <= 4 &&
+               dy >= 2 && dy <= 4);
+          }
+        }
+
+        if (!black) continue;
+
+        const pixel = document.createElementNS(ns, "rect");
+        pixel.setAttribute("x", x + 2);
+        pixel.setAttribute("y", y + 2);
+        pixel.setAttribute("width", "1");
+        pixel.setAttribute("height", "1");
+        pixel.setAttribute("fill", "#000");
+        svg.appendChild(pixel);
+      }
+    }
+
+    return svg;
+  }
+
+  function renderDemo() {
+    const design = sheet.classList.contains("global")
+      ? "global"
+      : sheet.classList.contains("gold")
+        ? "gold"
+        : "original";
+
+    const l = layouts[design];
+    const lang = getLanguage();
+    const t = demoLabels[lang];
+
+    layer.replaceChildren();
+
+    place("title", l.title, t.title, "ow-v4-center");
+    place("subtitle", l.subtitle, t.subtitle, "ow-v4-center");
+    place("word", l.word, t.word, "ow-v4-word");
+
+    field(l, "owner", t.owner, "OWNER NAME");
+    field(l, "language", t.language, lang.toUpperCase());
+    field(l, "number", t.number, "OW-DEMO-0001");
+    field(l, "date", t.date, "Dec 24, 2026");
+    field(l, "price", t.price, "$1.00");
+
+    place(
+      "signature",
+      l.signature,
+      "ONE WORD",
+      "ow-v4-signature"
+    );
+
+    place(
+      "qr",
+      l.qr,
+      makeDemoQR(),
+      "ow-v4-qr"
+    );
+
+    place(
+      "verify",
+      l.verify,
+      t.verify,
+      "ow-v4-verify"
+    );
+
+    place(
+      "link",
+      l.link,
+      "DEMO — NOT VALID",
+      "ow-v4-link"
+    );
+
+    place("demo", l.demo, "DEMO", "ow-v4-demo");
+  }
+
+  renderDemo();
+
+  const designObserver = new MutationObserver(renderDemo);
+
+  designObserver.observe(sheet, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+  const languageObserver = new MutationObserver(renderDemo);
+
+  languageObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+  });
+
+})();
+</script>
+      
 <style>
 /* Контейнер */
 .cert-demo {
