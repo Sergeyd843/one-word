@@ -6079,6 +6079,20 @@ initialize();
 
     /* Public update function */
 
+/* Detect website language changes */
+
+const languageObserver = new MutationObserver(
+  updateDemo
+);
+
+languageObserver.observe(
+  document.documentElement,
+  {
+    attributes: true,
+    attributeFilter: ["lang"]
+  }
+);
+    
     window.updateOWCertificateDemo =
       updateDemo;
 
